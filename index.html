@@ -1,0 +1,2134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06070D">
+<title>Квест ко Дню студента — 25 января</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --obsidian:#06070D;
+  --indigo:#6366F1;
+  --cyan:#38BDF8;
+  --gold:#F59E0B;
+  --violet:#A78BFA;
+  --ink:#EAEEFB;
+  --muted:#9AA4C4;
+  --glass:rgba(255,255,255,.05);
+  --line:rgba(139,151,255,.18);
+  --ok:#34D399;
+  --bad:#F87171;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--obsidian);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+body{min-height:100vh;position:relative;line-height:1.5}
+button,input,select{font-family:inherit;color:inherit}
+::selection{background:rgba(99,102,241,.35)}
+
+/* ============ ATMOSPHERE (static aurora + grid) ============ */
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+  radial-gradient(60% 45% at 18% 12%, rgba(99,102,241,.30), transparent 70%),
+  radial-gradient(50% 40% at 82% 8%,  rgba(56,189,248,.26), transparent 70%),
+  radial-gradient(45% 35% at 50% 96%, rgba(245,158,11,.14), transparent 70%),
+  radial-gradient(70% 60% at 50% 50%, rgba(167,139,250,.10), transparent 75%);}
+.aurora::after{content:'';position:absolute;inset:0;background:
+  radial-gradient(40% 30% at 30% 25%, rgba(56,189,248,.18), transparent 70%),
+  radial-gradient(35% 25% at 70% 30%, rgba(167,139,250,.16), transparent 70%);
+  animation:auroraDrift 24s ease-in-out infinite alternate;opacity:.8}
+@keyframes auroraDrift{from{transform:translate3d(-2.5%,0,0) scale(1)}to{transform:translate3d(2.5%,-1.5%,0) scale(1.06)}}
+.grid-mask{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.42;
+  background-image:linear-gradient(to right,rgba(139,151,255,.10) 1px,transparent 1px),
+                   linear-gradient(to bottom,rgba(139,151,255,.10) 1px,transparent 1px);
+  background-size:46px 46px;
+  -webkit-mask-image:radial-gradient(ellipse at 50% 38%,#000 8%,rgba(0,0,0,.55) 42%,transparent 78%);
+          mask-image:radial-gradient(ellipse at 50% 38%,#000 8%,rgba(0,0,0,.55) 42%,transparent 78%)}
+#snow{position:fixed;inset:0;z-index:8;pointer-events:none;opacity:.6}
+#fx{position:fixed;inset:0;z-index:9;pointer-events:none}
+#spark{position:fixed;inset:0;z-index:12;pointer-events:none}
+
+/* ============ SCREENS (no top clipping, ever) ============ */
+#screens{position:relative;z-index:6;width:100%}
+.screen:not(.active){display:none !important}
+.screen.active{
+  position:relative !important;
+  width:100%;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start !important;
+  padding:24px 16px 140px 16px;
+}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s cubic-bezier(.2,.8,.2,1),transform .7s cubic-bezier(.2,.8,.2,1)}
+.screen.active .reveal{opacity:1;transform:none}
+
+/* ============ TYPO ============ */
+.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+h1,h2,h3{margin:0;line-height:1.15}
+.h-xl{font-size:clamp(1.9rem,6vw,3.1rem);font-weight:800;letter-spacing:-.02em;background:linear-gradient(120deg,#fff 12%,var(--cyan) 48%,var(--indigo) 72%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.h-l{font-size:clamp(1.35rem,4vw,2rem);font-weight:800;letter-spacing:-.01em}
+.h-m{font-size:clamp(1.05rem,3vw,1.3rem);font-weight:700}
+.sub{color:var(--muted);font-size:.94rem;max-width:62ch;margin:0 auto;text-align:center}
+
+/* ============ GLASS CARD ============ */
+.card{position:relative;width:100%;border-radius:26px;padding:20px;
+  background:rgba(255,255,255,.045);
+  backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);
+  border:1px solid rgba(255,255,255,.08);
+  box-shadow:0 18px 46px -22px rgba(0,0,0,.75), inset 0 1px 0 rgba(255,255,255,.06);
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease,border-color .35s ease;will-change:transform}
+.card::before{content:'';position:absolute;top:0;left:8%;right:8%;height:1px;border-radius:99px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.75) 30%,rgba(56,189,248,.9) 55%,transparent)}
+.card::after{content:'';position:absolute;inset:-1px;border-radius:27px;pointer-events:none;z-index:-1;opacity:.55;
+  background:linear-gradient(130deg,rgba(99,102,241,.5),transparent 38%,transparent 62%,rgba(56,189,248,.4));}
+
+/* ============ BUTTONS ============ */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;cursor:pointer;
+  border-radius:16px;padding:14px 22px;font-weight:700;font-size:.98rem;color:#fff;overflow:hidden;
+  background:linear-gradient(120deg,var(--indigo),var(--cyan));
+  box-shadow:0 12px 30px -14px rgba(56,189,248,.75);transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease}
+.btn:hover{transform:translateY(-2px);box-shadow:0 18px 38px -16px rgba(99,102,241,.85)}
+.btn:active{transform:translateY(0) scale(.97)}
+.btn::after{content:'';position:absolute;top:-60%;left:-30%;width:60%;height:220%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:translateX(-140%) rotate(18deg);transition:transform .7s ease}
+.btn:hover::after{transform:translateX(320%) rotate(18deg)}
+.btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--line);box-shadow:none;color:var(--ink)}
+.btn.gold{background:linear-gradient(120deg,var(--gold),#FBBF24 45%,var(--indigo));box-shadow:0 14px 34px -16px rgba(245,158,11,.7)}
+.btn:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+
+/* ============ INPUTS ============ */
+.field{width:100%;display:flex;flex-direction:column;gap:6px;text-align:left}
+.field label{font-size:.78rem;font-weight:700;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+.field input{width:100%;padding:13px 15px;border-radius:15px;border:1px solid var(--line);background:rgba(255,255,255,.04);
+  color:var(--ink);font-size:.98rem;outline:none;transition:border-color .25s ease,box-shadow .25s ease,transform .25s ease}
+.field input::placeholder{color:rgba(154,164,196,.7)}
+.field input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(56,189,248,.22),inset 0 1px 0 rgba(255,255,255,.08);transform:translateY(-1px)}
+.field .err{font-size:.78rem;color:var(--bad);min-height:1.1em}
+
+/* ============ INTRO ============ */
+.intro-wrap{max-width:540px;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;margin-top:clamp(36px,12vh,150px);gap:18px}
+.badge-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.badge{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:6px 11px;border-radius:99px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);letter-spacing:.05em}
+.badge.cyan{border-color:rgba(56,189,248,.4);color:#7DD3FC}
+.badge.gold{border-color:rgba(245,158,11,.4);color:#FCD34D}
+.intro-card{padding:26px 20px;display:flex;flex-direction:column;gap:14px;text-align:left}
+.snowflake-mark{width:52px;height:52px;margin:0 auto;opacity:.9}
+
+/* ============ MAP ============ */
+.map-head{max-width:1100px;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;margin-bottom:6px}
+.stats-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.stat{font-family:'JetBrains Mono',monospace;font-size:.7rem;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);color:var(--muted)}
+.stat b{color:var(--ink);font-weight:700}
+.map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:20px;width:100%;max-width:1100px;margin-top:6px}
+.lvl-card{padding:0;overflow:hidden;display:flex;flex-direction:column;cursor:pointer;text-align:left}
+.lvl-card:hover{transform:translateY(-4px);border-color:rgba(56,189,248,.35)}
+.lvl-card.locked{opacity:.42;filter:saturate(.35);cursor:not-allowed}
+.lvl-card.done{border-color:rgba(52,211,153,.4)}
+.scene{width:100%;height:230px;display:flex;align-items:center;justify-content:center;background:radial-gradient(70% 90% at 50% 0%,rgba(99,102,241,.16),transparent 70%);overflow:hidden}
+.scene-svg{width:100%;height:100%;display:block}
+.lvl-body{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;width:100%}
+.lvl-topline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.chip{font-family:'JetBrains Mono',monospace;font-size:.64rem;padding:5px 9px;border-radius:8px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--muted);letter-spacing:.05em;white-space:nowrap}
+.chip.lv{background:linear-gradient(120deg,rgba(99,102,241,.28),rgba(56,189,248,.18));border-color:rgba(99,102,241,.4);color:#C7D2FE}
+.chip.done{background:linear-gradient(120deg,rgba(52,211,153,.25),rgba(56,189,248,.1));border-color:rgba(52,211,153,.4);color:#A7F3D0}
+.chip.mini{background:linear-gradient(120deg,rgba(245,158,11,.22),rgba(99,102,241,.16));border-color:rgba(245,158,11,.35);color:#FCD34D}
+.lvl-title{font-size:1.02rem;font-weight:800;letter-spacing:-.01em;line-height:1.28}
+.lvl-meta{display:flex;gap:14px;flex-wrap:wrap;font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--muted)}
+.lock-note{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:#FCD34D;opacity:.85}
+
+/* ============ TEST ============ */
+.test-wrap{max-width:720px;width:100%;display:flex;flex-direction:column;gap:16px;margin-top:clamp(20px,6vh,60px)}
+.test-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.crystals{display:flex;gap:8px;align-items:center}
+.crystal{width:34px;height:44px;transition:transform .4s cubic-bezier(.2,.8,.2,1),opacity .4s ease}
+.crystal.burned{opacity:.22;transform:scaleY(.7) rotate(6deg)}
+.q-card{padding:24px 20px;display:flex;flex-direction:column;gap:18px}
+.q-text{font-size:clamp(1.05rem,3.4vw,1.32rem);font-weight:700;line-height:1.35;margin:0}
+.opts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.opt{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:18px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font-size:.97rem;font-weight:600;line-height:1.3;
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s ease,background .2s ease}
+.opt:hover{transform:translateY(-2px);border-color:rgba(56,189,248,.45);background:rgba(56,189,248,.07)}
+.opt:active{transform:scale(.98)}
+.opt .key{flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:10px;font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;color:#C7D2FE;background:linear-gradient(120deg,rgba(99,102,241,.35),rgba(56,189,248,.2));border:1px solid rgba(99,102,241,.35)}
+.opt.correct{border-color:rgba(52,211,153,.7);background:rgba(52,211,153,.12)}
+.opt.wrong{border-color:rgba(248,113,113,.6);background:rgba(248,113,113,.09);animation:shake .45s cubic-bezier(.36,.07,.19,.14) both}
+.opt[disabled]{cursor:not-allowed;opacity:.55}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}60%,100%{transform:translateX(2px)}}
+.hint-box{border-radius:16px;padding:14px 16px;border:1px dashed rgba(245,158,11,.45);background:rgba(245,158,11,.07);color:#FCD34D;font-size:.9rem;display:none}
+.hint-box.show{display:block;animation:fadeUp .4s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ============ FAIL / FINAL ============ */
+.fail-wrap{max-width:560px;width:100%;display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;margin-top:clamp(30px,12vh,120px)}
+.final-card{padding:28px 22px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center}
+
+/* ============ CERTIFICATE ============ */
+.cert-stage{width:100%;max-width:760px;perspective:950px;margin-top:clamp(14px,5vh,48px)}
+.cert{position:relative;border-radius:28px;padding:30px 24px;transform-style:preserve-3d;transition:transform .18s ease-out;will-change:transform;
+  background:linear-gradient(140deg,rgba(99,102,241,.16),rgba(56,189,248,.07) 45%,rgba(245,158,11,.1));
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 30px 70px -30px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.2)}
+.cert::before{content:'';position:absolute;inset:6px;border-radius:22px;border:1px solid rgba(245,158,11,.35);pointer-events:none}
+.cert-inner{display:flex;flex-direction:column;gap:14px;text-align:center;align-items:center}
+.cert-seal{width:76px;height:76px;filter:drop-shadow(0 6px 18px rgba(245,158,11,.35))}
+.cert-name{font-size:clamp(1.2rem,4vw,1.9rem);font-weight:800;line-height:1.2;word-break:break-word;background:linear-gradient(120deg,#fff,var(--cyan) 60%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cert-clock{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;font-family:'JetBrains Mono',monospace;font-size:.78rem;color:#BAE6FD}
+.cert-hash{font-family:'JetBrains Mono',monospace;font-size:.72rem;padding:9px 14px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid rgba(56,189,248,.3);color:#7DD3FC;letter-spacing:.08em;word-break:break-all}
+
+/* ============ MASCOT ============ */
+.mascot-wrap{position:fixed;bottom:16px;right:16px;z-index:100;display:flex;flex-direction:column;align-items:flex-end;gap:10px;pointer-events:none}
+.mascot{border:0;padding:0;background:transparent;cursor:pointer;width:92px;height:118px;position:relative;pointer-events:auto;transition:transform .3s cubic-bezier(.2,.8,.2,1);will-change:transform}
+.mascot:hover{transform:translateY(-4px)}
+.mascot-svg{width:100%;height:100%;display:block;animation:breathe 3.6s ease-in-out infinite;filter:drop-shadow(0 8px 22px rgba(56,189,248,.35))}
+@keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.mascot.is-happy{animation:mascotHop .5s cubic-bezier(.2,.8,.2,1) 2}
+@keyframes mascotHop{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}}
+.mascot.is-sad .m-head{animation:headShake .5s ease-in-out 2}
+@keyframes headShake{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(7deg)}}
+.mascot.is-idle{animation:mascotHop .45s cubic-bezier(.2,.8,.2,1) 3}
+.m-head{transition:transform .16s linear;will-change:transform}
+.m-eyes-normal,.m-eyes-happy,.m-eyes-sad{opacity:0;transition:opacity .2s ease}
+.m-eyes-normal{opacity:1;animation:blink 4.2s steps(1,end) infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,92%{transform:scaleY(1)}93%,97%{transform:scaleY(.08)}98%,100%{transform:scaleY(1)}}
+.mascot.is-happy .m-eyes-normal{opacity:0}
+.mascot.is-happy .m-eyes-happy{opacity:1}
+.mascot.is-sad .m-eyes-normal{opacity:0}
+.mascot.is-sad .m-eyes-sad{opacity:1}
+.m-ring{transform-box:fill-box;transform-origin:center;animation:ringSpin 9s linear infinite}
+@keyframes ringSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.mascot.is-happy .m-ring,.mascot.is-idle .m-ring{animation-duration:2.4s}
+.m-core{animation:pulse 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%,100%{opacity:.85;transform:scale(1)}50%{opacity:1;transform:scale(1.18)}}
+.m-thruster{animation:thrust 2.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes thrust{0%,100%{opacity:.35;transform:scaleY(.9)}50%{opacity:.75;transform:scaleY(1.15)}}
+
+.mascot-bubble{position:absolute;bottom:calc(100% + 12px);right:0;width:min(320px,calc(100vw - 48px));pointer-events:auto;display:none;flex-direction:column;gap:10px;padding:16px;border-radius:20px;
+  background:rgba(12,15,32,.72);backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  border:1px solid rgba(99,102,241,.35);box-shadow:0 22px 50px -22px rgba(0,0,0,.9)}
+.mascot-bubble.show{display:flex;animation:bubbleIn .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bubbleIn{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+.mascot-bubble::after{content:'';position:absolute;bottom:-7px;right:38px;width:12px;height:12px;background:rgba(12,15,32,.72);border-right:1px solid rgba(99,102,241,.35);border-bottom:1px solid rgba(99,102,241,.35);transform:rotate(45deg)}
+.bubble-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bubble-head .mono{font-size:.6rem;color:#7DD3FC}
+.bubble-close{border:0;background:rgba(255,255,255,.07);color:var(--ink);width:26px;height:26px;border-radius:9px;cursor:pointer;font-size:.85rem;line-height:1;display:flex;align-items:center;justify-content:center;transition:background .2s ease,transform .2s ease}
+.bubble-close:hover{background:rgba(248,113,113,.2);transform:rotate(90deg)}
+.bubble-body{font-size:.9rem;line-height:1.45;color:#DCE3F7;word-break:break-word}
+.bubble-actions{display:flex;gap:8px;flex-wrap:wrap}
+.mini-btn{border:1px solid var(--line);background:rgba(255,255,255,.06);color:var(--ink);padding:9px 13px;border-radius:12px;font-size:.84rem;font-weight:700;cursor:pointer;transition:transform .2s ease,border-color .2s ease}
+.mini-btn:hover{transform:translateY(-2px);border-color:var(--cyan)}
+.mini-btn.gold{background:linear-gradient(120deg,rgba(245,158,11,.25),rgba(99,102,241,.2));border-color:rgba(245,158,11,.4)}
+
+/* ============ FOOTER / SERVICE ============ */
+.site-foot{position:fixed;bottom:10px;left:12px;z-index:6;display:flex;align-items:center;gap:10px}
+.svc-btn{border:0;background:transparent;color:rgba(154,164,196,.3);font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:6px 8px;border-radius:8px;cursor:pointer;transition:color .2s ease}
+.svc-btn:hover{color:rgba(154,164,196,.75)}
+.svc-panel{position:absolute;left:0;bottom:34px;display:none;flex-direction:column;gap:8px;padding:12px;border-radius:14px;background:rgba(12,15,32,.8);backdrop-filter:blur(14px);border:1px solid var(--line);width:190px}
+.svc-panel.show{display:flex;animation:bubbleIn .25s ease both}
+.svc-panel input{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font-family:'JetBrains Mono',monospace;font-size:.78rem;outline:none}
+.svc-panel .svc-msg{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--bad)}
+
+/* ============ TOAST ============ */
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(18px);opacity:0;z-index:90;padding:11px 18px;border-radius:14px;background:rgba(12,15,32,.85);backdrop-filter:blur(14px);border:1px solid var(--line);font-size:.86rem;pointer-events:none;transition:opacity .3s ease,transform .3s cubic-bezier(.2,.8,.2,1)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* =====================================================================
+   ============ MINI-GAMES // SPATIAL UI 2026 ============ */
+/* ===================================================================== */
+.mg-card{padding:20px;display:flex;flex-direction:column;gap:14px}
+.mg-headline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.mg-title{font-size:clamp(1.05rem,3.4vw,1.28rem);font-weight:800;letter-spacing:-.01em;line-height:1.2;margin:0;
+  background:linear-gradient(120deg,#fff,var(--cyan) 55%,var(--indigo));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mg-brief{color:var(--muted);font-size:.88rem;line-height:1.4;margin:0;max-width:62ch}
+.mg-stagebar{position:relative;height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;border:1px solid var(--line)}
+.mg-fill{height:100%;width:0%;border-radius:99px;transition:width .45s cubic-bezier(.2,.8,.2,1);
+  background:linear-gradient(90deg,var(--cyan),var(--indigo) 60%,var(--gold));box-shadow:0 0 20px rgba(56,189,248,.75)}
+.mg-fill::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:sweep 2.6s linear infinite}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.mg-zone{position:relative;border-radius:20px;overflow:hidden;min-height:250px;
+  background:radial-gradient(70% 90% at 50% 8%,rgba(99,102,241,.16),transparent 70%),rgba(255,255,255,.03);
+  border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.mg-zone::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(to right,rgba(139,151,255,.09) 1px,transparent 1px),
+                   linear-gradient(to bottom,rgba(139,151,255,.09) 1px,transparent 1px);background-size:34px 34px}
+.mg-laser{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:.7;pointer-events:none}
+.juice-badge{position:absolute;z-index:25;pointer-events:none;font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;padding:6px 13px;border-radius:99px;white-space:nowrap;
+  background:linear-gradient(120deg,rgba(52,211,153,.95),rgba(56,189,248,.85));color:#04121A;box-shadow:0 10px 26px -10px rgba(52,211,153,.7);
+  animation:badgePop .8s cubic-bezier(.2,.8,.2,1) both}
+.juice-badge.bad{background:linear-gradient(120deg,rgba(248,113,113,.95),rgba(245,158,11,.7));color:#1A0B0B;box-shadow:0 10px 26px -10px rgba(248,113,113,.6)}
+@keyframes badgePop{0%{opacity:0;transform:translateY(8px) scale(.7)}25%{opacity:1;transform:translateY(-16px) scale(1.14)}100%{opacity:1;transform:translateY(-30px) scale(1)}}
+.mg-bigbtn{width:100%;border-radius:18px;padding:15px 20px;font-weight:800;font-size:1rem;color:#fff;border:0;cursor:pointer;overflow:hidden;position:relative;
+  background:linear-gradient(120deg,var(--indigo),var(--cyan));box-shadow:0 14px 32px -16px rgba(56,189,248,.7);transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.mg-bigbtn:active{transform:scale(.97)}
+@keyframes mgPop{0%{opacity:0;transform:translateY(14px) scale(.94)}100%{opacity:1;transform:none}}
+.mg-in{animation:mgPop .5s cubic-bezier(.2,.8,.2,1) both}
+
+/* --- LVL 01 : ШЕФ-ПОВАР --- */
+.ord-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:14px}
+.ord-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px;border-radius:20px;cursor:pointer;
+  border:1px solid var(--line);background:rgba(255,255,255,.045);backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);
+  color:var(--ink);font-weight:700;font-size:.86rem;line-height:1.2;text-align:center;overflow:hidden;
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s ease,box-shadow .2s ease}
+.ord-card:hover{transform:translateY(-3px);border-color:rgba(56,189,248,.5);box-shadow:0 14px 30px -18px rgba(56,189,248,.6)}
+.ord-card:active{transform:scale(.97)}
+.ord-card.done{border-color:rgba(52,211,153,.6);background:rgba(52,211,153,.09);cursor:default}
+.ord-card.wrong{animation:shake .4s cubic-bezier(.36,.07,.19,.14) both;border-color:rgba(248,113,113,.7)}
+.ord-ico{width:52px;height:52px;flex:none}
+.ord-num{position:absolute;top:8px;left:8px;font-family:'JetBrains Mono',monospace;font-size:.6rem;color:#7DD3FC;opacity:.7}
+.pot-wrap{display:flex;justify-content:center;padding-bottom:10px}
+.pot-svg{width:min(240px,90%);height:auto;display:block}
+.steam-line{animation:steamRise 2.6s ease-in-out infinite}
+@keyframes steamRise{0%,100%{opacity:.35;transform:translateY(0)}50%{opacity:.85;transform:translateY(-8px)}}
+
+/* --- LVL 02 : ВЕРДИКТ (свайп-карты) --- */
+.swipe-stage{position:relative;height:270px;display:flex;align-items:center;justify-content:center;perspective:900px;padding:14px}
+.vcard{position:absolute;width:min(360px,calc(100% - 28px));border-radius:22px;padding:22px 18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;
+  background:linear-gradient(140deg,rgba(99,102,241,.16),rgba(56,189,248,.07) 50%,rgba(245,158,11,.08));
+  backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);
+  border:1.6px solid rgba(245,158,11,.35);box-shadow:0 26px 60px -28px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.2);
+  will-change:transform;touch-action:none;user-select:none}
+.vcard::before{content:'';position:absolute;inset:8px;border-radius:16px;border:1px dashed rgba(139,151,255,.28);pointer-events:none}
+.vcard-text{font-size:.98rem;font-weight:700;line-height:1.35;margin:0;max-width:44ch}
+.vcard-sub{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:#BAE6FD;letter-spacing:.06em;text-transform:uppercase}
+.vstamp{position:absolute;top:22px;left:18px;padding:7px 13px;border-radius:99px;font-family:'JetBrains Mono',monospace;font-size:.64rem;font-weight:700;opacity:0;transform:rotate(-14deg);pointer-events:none}
+.vstamp.ok{background:rgba(52,211,153,.9);color:#04121A}
+.vstamp.no{background:rgba(248,113,113,.9);color:#1A0B0B}
+.vcard.swipe-ok .vstamp.ok{opacity:1;transform:rotate(-14deg)}
+.vcard.swipe-no .vstamp.no{opacity:1;transform:rotate(14deg)}
+.verdict-btns{display:flex;gap:12px;padding:0 14px 16px}
+.vbtn{flex:1;border-radius:18px;padding:15px 10px;font-weight:800;font-size:.9rem;color:#fff;border:0;cursor:pointer;transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+.vbtn.no{background:linear-gradient(120deg,#F87171,#FB7185);box-shadow:0 14px 30px -16px rgba(248,113,113,.7)}
+.vbtn.ok{background:linear-gradient(120deg,#34D399,#38BDF8);box-shadow:0 14px 30px -16px rgba(52,211,153,.7)}
+.vbtn:active{transform:scale(.97)}
+
+/* --- LVL 03 : НЕБОСКРЁБ --- */
+.blue-zone{position:relative;height:280px}
+.crane-svg{position:absolute;top:0;left:0;width:100%;height:auto;pointer-events:none}
+.floor-stack{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;flex-direction:column-reverse;gap:4px;z-index:3}
+.bslab{width:min(120px,70%);height:26px;border-radius:8px;position:relative;
+  background:linear-gradient(140deg,rgba(99,102,241,.5),rgba(56,189,248,.3));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1.4px solid rgba(125,211,252,.7);box-shadow:0 8px 20px -12px rgba(56,189,248,.6),inset 0 1px 0 rgba(255,255,255,.3);animation:mgPop .4s cubic-bezier(.2,.8,.2,1) both}
+.bslab::after{content:'';position:absolute;inset:5px 8px;border-radius:4px;background:repeating-linear-gradient(90deg,rgba(125,211,252,.75) 0 6px,transparent 6px 13px);opacity:.8}
+.crane-block{position:absolute;top:78px;left:0;width:min(120px,70%);height:26px;border-radius:8px;z-index:4;will-change:transform;
+  background:linear-gradient(140deg,rgba(56,189,248,.6),rgba(99,102,241,.4));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border:1.4px solid rgba(125,211,252,.85);box-shadow:0 10px 26px -12px rgba(56,189,248,.7),inset 0 1px 0 rgba(255,255,255,.35)}
+.crane-block::after{content:'';position:absolute;inset:5px 8px;border-radius:4px;background:repeating-linear-gradient(90deg,rgba(125,211,252,.8) 0 6px,transparent 6px 13px);opacity:.85}
+.crane-block::before{content:'';position:absolute;top:-70px;left:50%;width:1.4px;height:70px;background:linear-gradient(to bottom,rgba(252,211,77,.9),transparent);transform:translateX(-50%)}
+.target-line{position:absolute;left:50%;bottom:16px;width:min(120px,70%);height:26px;border-radius:8px;transform:translateX(-50%);border:1.4px dashed rgba(52,211,153,.55);z-index:2}
+.weld{position:absolute;width:6px;height:6px;border-radius:99px;background:#FCD34D;pointer-events:none;z-index:6}
+
+/* --- LVL 04 : НЕЙРОСЕТЬ --- */
+.chip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:18px;position:relative;z-index:2}
+.node{aspect-ratio:1/1;border-radius:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  border:1.4px solid var(--line);background:linear-gradient(140deg,rgba(99,102,241,.14),rgba(56,189,248,.07));
+  backdrop-filter:blur(14px) saturate(150%);-webkit-backdrop-filter:blur(14px) saturate(150%);color:#A5B4FC;
+  transition:transform .2s cubic-bezier(.2,.8,.2,1),border-color .2s ease,box-shadow .2s ease}
+.node:hover{transform:translateY(-3px)}
+.node:active{transform:scale(.96)}
+.node.lit{border-color:#7DD3FC;background:linear-gradient(140deg,rgba(56,189,248,.4),rgba(125,211,252,.2));box-shadow:0 0 34px -8px rgba(56,189,248,.9),inset 0 1px 0 rgba(255,255,255,.4);transform:translateY(-4px) scale(1.04)}
+.node.err{border-color:#F87171;background:linear-gradient(140deg,rgba(248,113,113,.3),rgba(245,158,11,.1));animation:shake .4s cubic-bezier(.36,.07,.19,.14) both}
+.node-ico{width:60%;height:60%}
+.node-links{position:absolute;inset:0;z-index:1;pointer-events:none;width:100%;height:100%}
+
+/* --- LVL 05 : ОХОТА НА БАГИ --- */
+.deploy-zone{position:relative;height:300px;overflow:hidden}
+.deploy-line{position:absolute;left:0;right:0;bottom:26px;height:2.4px;background:linear-gradient(90deg,transparent,#FCD34D 20%,#7DD3FC 50%,#FCD34D 80%,transparent);opacity:.85;pointer-events:none}
+.deploy-line::after{content:'DEPLOY // PRODUCTION';position:absolute;left:50%;bottom:-16px;transform:translateX(-50%);font-family:'JetBrains Mono',monospace;font-size:.55rem;color:#7DD3FC;opacity:.6;letter-spacing:.08em}
+.cap{position:absolute;top:0;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3;will-change:transform;
+  backdrop-filter:blur(12px) saturate(150%);-webkit-backdrop-filter:blur(12px) saturate(150%);border:1.4px solid rgba(255,255,255,.2);transition:transform .18s ease}
+.cap::before{content:'';position:absolute;top:-34px;left:50%;width:2px;height:36px;transform:translateX(-50%);background:linear-gradient(to bottom,transparent,rgba(255,255,255,.35));pointer-events:none}
+.cap.bug{border-color:rgba(248,113,113,.7);background:linear-gradient(140deg,rgba(248,113,113,.28),rgba(245,158,11,.1));box-shadow:0 10px 26px -12px rgba(248,113,113,.7)}
+.cap.feat{border-color:rgba(52,211,153,.7);background:linear-gradient(140deg,rgba(52,211,153,.26),rgba(56,189,248,.1));box-shadow:0 10px 26px -12px rgba(52,211,153,.7)}
+.cap.bug:hover{transform:scale(1.08)}
+.cap.pop{animation:capPop .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes capPop{to{opacity:0;transform:scale(1.6)}}
+
+/* ============ RESPONSIVE ============ */
+@media(max-width:600px){
+  .map-grid{grid-template-columns:1fr}
+  .scene{height:180px}
+  .opts{grid-template-columns:1fr}
+  .ord-grid{grid-template-columns:1fr}
+  .mascot-wrap{bottom:12px;right:12px}
+  .site-foot{bottom:6px;left:8px}
+  .card{border-radius:22px}
+  .mg-zone{min-height:230px}
+  .blue-zone{height:250px}
+  .deploy-zone{height:270px}
+}
+
+/* ===== ЗАМЕДЛЕНИЕ МАСКОТА В 2 РАЗА (умножаем секунды на 2) ===== */
+:root { --mspd: 1; }
+
+.mascot-svg { animation: breathe calc(3.6s * var(--mspd)) ease-in-out infinite !important; }
+.m-ring { animation: ringSpin calc(9s * var(--mspd)) linear infinite !important; }
+.m-core { animation: pulse calc(2.2s * var(--mspd)) ease-in-out infinite !important; }
+.m-thruster { animation: thrust calc(2.6s * var(--mspd)) ease-in-out infinite !important; }
+.m-eyes-normal { animation: blink calc(4.2s * var(--mspd)) steps(1, end) infinite !important; }
+
+/* Плавные прыжки и вращение при эмоциях */
+.mascot.is-happy .m-ring,
+.mascot.is-idle .m-ring { animation-duration: calc(2.4s * var(--mspd)) !important; }
+.mascot.is-happy { animation: mascotHop calc(0.5s * var(--mspd)) cubic-bezier(.2, .8, .2, 1) 2 !important; }
+.mascot.is-idle { animation: mascotHop calc(0.45s * var(--mspd)) cubic-bezier(.2, .8, .2, 1) 3 !important; }
+.mascot.is-sad .m-head { animation: headShake calc(0.5s * var(--mspd)) ease-in-out 2 !important; }
+
+/* Мягкое слежение за курсором без резких рывков */
+.m-head { transition: transform 0.45s ease-out !important; }
+
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001s !important;transition-duration:.05s !important}}
+</style>
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true"></div>
+<div class="grid-mask" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+<canvas id="spark" aria-hidden="true"></canvas>
+
+<main id="screens">
+
+  <!-- ============ INTRO ============ -->
+  <section class="screen active" id="screen-intro">
+    <div class="intro-wrap">
+      <svg class="snowflake-mark reveal" viewBox="0 0 64 64" aria-hidden="true">
+        <g stroke="#7DD3FC" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".95">
+          <path d="M32 4v56"/><path d="M8 10l48 44"/><path d="M56 10L8 54"/>
+        </g>
+        <circle cx="32" cy="32" r="7" fill="#6366F1" opacity=".9"/>
+        <circle cx="32" cy="32" r="12.5" fill="none" stroke="#38BDF8" stroke-width="1.4" opacity=".55"/>
+      </svg>
+      <div class="badge-row reveal">
+        <span class="badge cyan mono">КВЕСТ // ДЕНЬ СТУДЕНТА 2026</span>
+        <span class="badge gold mono">25 ЯНВАРЯ</span>
+        <span class="badge mono">ШМК</span>
+      </div>
+      <h1 class="h-xl reveal">С Днём студента!</h1>
+      <p class="sub reveal">Пять специальностей, по два лёгких вопроса и одна практическая мини-игра на каждом уровне. Пройди уровни по очереди — от базового до экспертного.</p>
+
+      <div class="card intro-card reveal">
+        <div class="field">
+          <label for="fio">ФИО</label>
+          <input id="fio" type="text" autocomplete="name" placeholder="Например: Комлев Даниил Леонидович" maxlength="80">
+          <div class="err" id="e-fio"></div>
+        </div>
+        <div class="field">
+          <label for="grp">Группа</label>
+          <input id="grp" type="text" autocomplete="off" placeholder="Например: ИТ 20-24" maxlength="30">
+          <div class="err" id="e-grp"></div>
+        </div>
+        <button class="btn reveal" id="btnNext" style="width:100%">Дальше →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ MAP ============ -->
+  <section class="screen" id="screen-map">
+    <div class="map-head reveal">
+      <span class="mono">КАРТА УРОВНЕЙ</span>
+      <h2 class="h-l">Выбери свой путь</h2>
+      <p class="sub">Уровни открываются строго по очереди. Подсказки — общие на весь квест (3 штуки), попытки — две на весь квест.</p>
+      <div class="stats-row reveal">
+        <span class="stat mono">ПРОЙДЕНО: <b id="st-done">0</b>/5</span>
+        <span class="stat mono">ПОДСКАЗКИ: <b id="st-hints">3</b>/3</span>
+        <span class="stat mono">ПОПЫТКИ: <b id="st-attempts">2</b>/2</span>
+        <span class="stat mono">ИГРОК: <b id="st-name">—</b></span>
+      </div>
+    </div>
+    <div class="map-grid" id="mapGrid"></div>
+  </section>
+
+  <!-- ============ TEST (2 вопроса + мини-игра) ============ -->
+  <section class="screen" id="screen-test">
+    <div class="test-wrap">
+      <div class="test-head reveal">
+        <span class="mono" id="t-stage">STAGE // —</span>
+        <div class="crystals" id="t-crystals"></div>
+      </div>
+
+      <!-- режим вопросов -->
+      <div class="card q-card reveal" id="t-qcard">
+        <p class="q-text" id="t-q">—</p>
+        <div class="opts" id="t-opts"></div>
+        <div class="hint-box" id="t-hint"></div>
+      </div>
+
+      <!-- режим мини-игры -->
+      <div class="card mg-card reveal" id="t-mgcard" style="display:none">
+        <div class="mg-headline">
+          <h3 class="mg-title" id="mg-title">—</h3>
+          <span class="chip mini mono" id="mg-chip">МИНИ-ИГРА // 3/3</span>
+        </div>
+        <p class="mg-brief" id="mg-brief">—</p>
+        <div class="mg-stagebar"><div class="mg-fill" id="mg-fill"></div></div>
+        <div id="mg-body"></div>
+      </div>
+
+      <button class="btn ghost" id="btnBackMap" onclick="window.currentLevel=null; window.curLvl=null; if(typeof renderMap==='function')renderMap(); if(typeof showScreen==='function'){showScreen('screen-map');}else{document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); (document.getElementById('screen-map')||document.querySelectorAll('.screen')[1]).classList.add('active');}" style="align-self:flex-start">← Назад к карте уровней</button>
+    </div>
+  </section>
+
+  <!-- ============ FAIL ============ -->
+  <section class="screen" id="screen-fail">
+    <div class="fail-wrap reveal">
+      <svg width="86" height="86" viewBox="0 0 64 64" aria-hidden="true">
+        <g stroke="#F87171" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M32 6v52"/><path d="M9 12l46 40"/><path d="M55 12L9 52"/></g>
+        <circle cx="32" cy="32" r="8" fill="#F87171" opacity=".8"/>
+      </svg>
+      <h2 class="h-l">Попытки исчерпаны</h2>
+            <p class="sub">Ледяные кристаллы закончились. Это не финал — просто пауза. Обратиться за восстановлением может только организатор через служебный сброс в нижнем левом углу.</p>
+      <button class="btn ghost" id="btnRestart">Начать заново</button>
+    </div>
+  </section>
+
+  <!-- ============ CERTIFICATE ============ -->
+  <section class="screen" id="screen-cert">
+    <div class="cert-stage reveal" id="certStage">
+      <div class="card cert" id="certCard">
+        <div class="cert-inner">
+          <svg class="cert-seal" viewBox="0 0 64 64" aria-hidden="true">
+            <defs><linearGradient id="sealG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F59E0B"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs>
+            <path d="M32 4l7 6 8-4 5 8 8 2-2 8 6 6-6 6 2 8-8 2-5 8-8-4-7 6-7-6-8 4-5-8-8-2 2-8-6-6 6-6-2-8 8-2 5-8z" fill="url(#sealG)" opacity=".9"/>
+            <circle cx="32" cy="32" r="17" fill="#0B1020" stroke="#FCD34D" stroke-width="1.6"/>
+            <path d="M25 38l7-14 7 14" stroke="#7DD3FC" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          </svg>
+          <span class="mono">СЕРТИФИКАТ ПРОХОЖДЕНИЯ // День студента 2026</span>
+          <h2 class="cert-name" id="c-name">—</h2>
+          <p class="sub" id="c-text">—</p>
+          <div class="cert-clock"><span id="c-date">—</span><span id="c-time">—</span></div>
+          <div class="cert-hash" id="c-hash">—</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <button class="svc-btn" id="svcBtn" aria-label="Служебный сброс">service reset</button>
+  <div class="svc-panel" id="svcPanel">
+    <span class="mono">ПИН-КОД ОРГАНИЗАТОРА</span>
+    <input type="password" id="svcPin" placeholder="••••" maxlength="12" inputmode="numeric">
+    <div class="svc-msg" id="svcMsg"></div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ============ MASCOT ============ -->
+<div class="mascot-wrap" id="mascotWrap">
+  <div class="mascot-bubble" id="bubble" role="dialog" aria-label="Маскот Комлев Даниил">
+    <div class="bubble-head">
+      <span class="mono">КОМЛЕВ ДАНИИЛ // КОМПАНЬОН</span>
+      <button class="bubble-close" id="bubbleClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="bubble-body" id="bubbleBody"></div>
+    <div class="bubble-actions" id="bubbleActions"></div>
+  </div>
+
+  <button class="mascot" id="mascotBtn" aria-label="Нажать на маскота Комлева Даниила">
+    <svg class="mascot-svg" viewBox="0 0 120 150" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+      <defs>
+        <linearGradient id="mgShell" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B4A7A"/><stop offset=".5" stop-color="#26314F"/><stop offset="1" stop-color="#18203A"/></linearGradient>
+        <linearGradient id="mgRing" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset=".5" stop-color="#6366F1"/><stop offset="1" stop-color="#A78BFA"/></linearGradient>
+        <radialGradient id="mgGlow"><stop offset="0" stop-color="#38BDF8" stop-opacity=".9"/><stop offset="1" stop-color="#38BDF8" stop-opacity="0"/></radialGradient>
+        <radialGradient id="mgGold"><stop offset="0" stop-color="#FCD34D" stop-opacity=".95"/><stop offset="1" stop-color="#F59E0B" stop-opacity="0"/></radialGradient>
+      </defs>
+
+      <!-- floating ring -->
+      <g class="m-ring">
+        <ellipse cx="60" cy="44" rx="50" ry="13.5" fill="none" stroke="url(#mgRing)" stroke-width="2.6" opacity=".8"/>
+        <ellipse cx="60" cy="44" rx="37" ry="9.5" fill="none" stroke="#38BDF8" stroke-width="1.1" opacity=".45" stroke-dasharray="4 6"/>
+      </g>
+
+      <!-- thruster glow -->
+      <ellipse class="m-thruster" cx="60" cy="129" rx="27" ry="8" fill="url(#mgGlow)" opacity=".5"/>
+
+      <!-- body -->
+      <g class="m-body">
+        <path d="M43 74 L77 74 L83 106 Q60 121 37 106 Z" fill="url(#mgShell)" stroke="#6366F1" stroke-opacity=".55" stroke-width="1.2"/>
+        <path d="M43 74 L77 74 L80 90 L40 90 Z" fill="#2E3A5C" opacity=".7"/>
+        <circle class="m-core" cx="60" cy="95" r="7.5" fill="#F59E0B"/>
+        <circle cx="60" cy="95" r="14" fill="none" stroke="#FCD34D" stroke-opacity=".35" stroke-width="1.2"/>
+        <path d="M40 82 L27 98 M80 82 L93 98" stroke="#6366F1" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".85"/>
+        <circle cx="27" cy="98" r="3.4" fill="#38BDF8"/><circle cx="93" cy="98" r="3.4" fill="#38BDF8"/>
+      </g>
+
+      <!-- head -->
+      <g class="m-head">
+        <rect x="27" y="28" width="66" height="48" rx="17" fill="url(#mgShell)" stroke="#7C8CF5" stroke-opacity=".6" stroke-width="1.3"/>
+        <rect x="33" y="39" width="54" height="27" rx="11" fill="#0A0F1E"/>
+        <g class="m-eyes m-eyes-normal">
+          <rect x="42" y="48" width="10" height="7.5" rx="3.6" fill="#38BDF8"/>
+          <rect x="68" y="48" width="10" height="7.5" rx="3.6" fill="#38BDF8"/>
+        </g>
+        <g class="m-eyes m-eyes-happy">
+          <path d="M42 56 L47 47 L52 56" stroke="#38BDF8" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+          <path d="M68 56 L73 47 L78 56" stroke="#38BDF8" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        </g>
+        <g class="m-eyes m-eyes-sad">
+          <path d="M41 52 L53 50 M67 50 L79 52" stroke="#F87171" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        </g>
+        <rect x="46" y="68" width="28" height="3.4" rx="2" fill="#6366F1" opacity=".55"/>
+        <line x1="60" y1="28" x2="60" y2="17" stroke="#7C8CF5" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="60" cy="14" r="4.2" fill="#FCD34D"/>
+        <circle cx="60" cy="14" r="9" fill="url(#mgGold)" opacity=".5"/>
+      </g>
+    </svg>
+  </button>
+</div>
+
+<script>
+/* =====================================================================
+   QUEST CONFIG — единственное место, где живут данные квеста
+   Структура уровня: 2 вопроса + 1 мини-игра (mini)
+   ===================================================================== */
+const QUEST_CONFIG = {
+
+  /* ---------- ВЕКТОРНЫЕ ИКОНКИ ДЛЯ МИНИ-ИГР ---------- */
+  icons:{
+    wash:`<svg viewBox="0 0 48 48" fill="none" stroke="#7DD3FC" stroke-width="2.6" stroke-linecap="round"><path d="M14 8v9"/><path d="M24 8v9"/><path d="M34 8v9"/><path d="M10 20h28l-4 10a7 7 0 0 1-6.5 4H20.5A7 7 0 0 1 14 30Z"/><path d="M17 34c3 3 11 3 14 0"/></svg>`,
+    prep:`<svg viewBox="0 0 48 48" fill="none" stroke="#FCD34D" stroke-width="2.6" stroke-linecap="round"><rect x="7" y="26" width="34" height="12" rx="4"/><path d="M12 10l14 12-8 8-10-10Z"/><path d="M26 22l9-9"/></svg>`,
+    boil:`<svg viewBox="0 0 48 48" fill="none" stroke="#38BDF8" stroke-width="2.6" stroke-linecap="round"><path d="M10 20h28v10a7 7 0 0 1-7 7H17a7 7 0 0 1-7-7Z"/><path d="M38 24h6"/><path d="M18 15c-2-4 2-6 0-10"/><path d="M26 15c-2-4 2-6 0-10"/></svg>`,
+    serve:`<svg viewBox="0 0 48 48" fill="none" stroke="#A78BFA" stroke-width="2.6" stroke-linecap="round"><path d="M8 30h32"/><path d="M12 30a12 12 0 0 1 24 0"/><circle cx="24" cy="15" r="3"/><path d="M6 36h36"/></svg>`,
+    shield:`<svg viewBox="0 0 48 48" fill="none" stroke="#34D399" stroke-width="2.6" stroke-linecap="round"><path d="M24 5l17 6v13c0 10-8 18-17 21-9-3-17-11-17-21V11Z"/><path d="M17 24l6 6 10-11"/></svg>`,
+    gavel:`<svg viewBox="0 0 48 48" fill="none" stroke="#FCD34D" stroke-width="2.6" stroke-linecap="round"><path d="M12 12l10 10"/><rect x="20" y="18" width="14" height="7" rx="2" transform="rotate(35 27 21)"/><path d="M9 36h30"/></svg>`,
+    bug:`<svg viewBox="0 0 48 48" fill="none" stroke="#FCA5A5" stroke-width="2.6" stroke-linecap="round"><ellipse cx="24" cy="27" rx="10" ry="12"/><path d="M14 18l-9-6M34 18l9-6M14 36l-9 6M34 36l9 6M24 15v-7"/><circle cx="20" cy="24" r="1.6" fill="#FCA5A5"/><circle cx="28" cy="24" r="1.6" fill="#FCA5A5"/></svg>`,
+    code:`<svg viewBox="0 0 48 48" fill="none" stroke="#6EE7B7" stroke-width="2.8" stroke-linecap="round"><path d="M17 15l-9 9 9 9"/><path d="M31 15l9 9-9 9"/></svg>`,
+    node:`<svg viewBox="0 0 48 48" fill="none" stroke="#7DD3FC" stroke-width="2.4" stroke-linecap="round"><polygon points="24,6 38,15 38,33 24,42 10,33 10,15"/><path d="M24 6v36M10 15l28 18M38 15L10 33"/></svg>`
+  },
+
+  /* ---------- 5 СПЕЦИАЛЬНОСТЕЙ: 2 ВОПРОСА + МИНИ-ИГРА ---------- */
+  levels: [
+    {
+      id:'lvl1', stage:'01', label:'LVL 01 • БАЗОВЫЙ (ЛЁГКИЙ)', difficulty:'ЛЁГКИЙ',
+      title:'Технология продуктов общественного питания массового изготовления и специализированных пищевых продуктов',
+      short:'Пищевые технологии · массовое производство', scene:'culinary', accent:'#38BDF8',
+      questions:[
+        { q:'Перед работой в цехе массового питания нужно…',
+          options:['Вымыть руки и надеть фартук','Просто начать варить суп','Пропустить мытьё рук, если спешишь','Надеть шапку и уйти на обед'],
+          correct:0, hint:'Гигиена начинается с рук — это правило №1 любой кухни.' },
+        { q:'Суп на массовом производстве сначала закивают в…',
+          options:['Холодный холодильник','Кипящий котёл','Микроволновку','Морозильную камеру'],
+          correct:1, hint:'Без кипения суп не сварится — это базовая физика.' }
+      ],
+      mini:{
+        type:'order', title:'ШЕФ-ПОВАР: ИДЕАЛЬНЫЙ ПОРЯДОК', accent:'#38BDF8',
+        brief:'Нажми этапы по порядку — от мытья рук до подачи. Таймера нет, спешить некуда.',
+        hint:'Сначала чистота, потом заготовка, потом варка, и только в конце подача.',
+        steps:[
+          { label:'Вымыть руки и надеть форму', icon:'wash' },
+          { label:'Подготовить и нарезать продукты', icon:'prep' },
+          { label:'Сварить блюдо в кипящем котле', icon:'boil' },
+          { label:'Подать готовое блюдо', icon:'serve' }
+        ]
+      }
+    },
+    {
+      id:'lvl2', stage:'02', label:'LVL 02 • НАЧАЛЬНЫЙ (УМЕРЕННЫЙ)', difficulty:'УМЕРЕННЫЙ',
+      title:'Юриспруденция', short:'Право · суд · договоры', scene:'justice', accent:'#FCD34D',
+      questions:[
+        { q:'Что официально подтверждает, что человек работает?',
+          options:['Трудовой договор','Чек из магазина','Паспорт','Свидетельство о рождении'],
+          correct:0, hint:'Работа оформляется договором — он даёт права и обязанности.' },
+        { q:'Кто такой истец в суде?',
+          options:['Тот, кто подаёт иск','Судья','Присяжный','Адвокат ответчика'],
+          correct:0, hint:'Истец — тот, кто первым идёт в суд с требованием.' }
+      ],
+      mini:{
+        type:'verdict', title:'ВЕРДИКТ: ПО ЗАКОНУ / НАРУШЕНИЕ', accent:'#FCD34D',
+        brief:'Смахни карточку влево или вправо (или нажми кнопку). 3 ситуации — и вердикт вынесен.',
+        hint:'Трудовой договор обязателен, телефон забирать нельзя, а возврат товара с биркой — законно.',
+        cases:[
+          { text:'Работодатель заставил выйти в смену без трудового договора', verdict:false },
+          { text:'Магазин принял обратно неподошедшую куртку с чеком и биркой через 3 дня', verdict:true },
+          { text:'Охранник забрал у студента телефон и отказался отдавать', verdict:false }
+        ]
+      }
+    },
+    {
+      id:'lvl3', stage:'03', label:'LVL 03 • СРЕДНИЙ (ИНЖЕНЕРНЫЙ)', difficulty:'СРЕДНИЙ',
+      title:'Строительство и эксплуатация зданий и сооружений', short:'Инженерия · каркасы · приёмка', scene:'blueprint', accent:'#6366F1',
+      questions:[
+        { q:'Что нужно перед началом стройки на участке?',
+          options:['Начать копать без плана','Получить разрешение и сделать проект','Позвонить соседям','Купить краску'],
+          correct:1, hint:'Любая стройка начинается с проекта и разрешения.' },
+        { q:'Зимой бетон…',
+          options:['Твёрдеет быстрее','Не набирает прочность на морозе без защиты','Превращается в воду','Ничего не меняется'],
+          correct:1, hint:'Ниже +5 °C цемент не схватывается — нужен прогрев или защита.' }
+      ],
+      mini:{
+        type:'crane', title:'НЕБОСКРЁБ: ПОЙМАЙ РИТМ', accent:'#6366F1',
+        brief:'Блок качается на стреле крана. Жми «Установить этаж» — ставим 3 этажа. Зона промаха широкая.',
+        hint:'Жми, когда блок примерно над центром башни — допуск очень большой.',
+        floors:3
+      }
+    },
+    {
+      id:'lvl4', stage:'04', label:'LVL 04 • ПРОДВИНУТЫЙ (СЛОЖНЫЙ)', difficulty:'СЛОЖНЫЙ',
+      title:'Информационные системы и программирование', short:'Серверы · данные · безопасность', scene:'server', accent:'#38BDF8',
+      questions:[
+        { q:'Что делает сервер?',
+          options:['Хранит данные и отвечает на запросы','Рисует картинки','Играет музыку','Печатает отчёты'],
+          correct:0, hint:'Сервер — это склад данных и тот, кто отвечает клиентам.' },
+        { q:'Как безопаснее хранить пароли?',
+          options:['Один и тот же везде','Уникальный длинный пароль для каждого сервиса','Простой, чтобы не забыть','Из даты рождения'],
+          correct:1, hint:'Повтор одного пароля — взломать легко; уникальность важнее.' }
+      ],
+      mini:{
+        type:'sequence', title:'НЕЙРОСЕТЬ: ПОВТОРИ ИМПУЛЬС', accent:'#38BDF8',
+        brief:'Запомни цепочку из 3 узлов и повтори её. Таймера нет — можно думать столько, сколько нужно.',
+        hint:'Узлы вспыхивают по одному. Жми в том же порядке, что они загорелись.',
+        seqLen:3
+      }
+    },
+    {
+      id:'lvl5', stage:'05', label:'LVL 05 • ЭКСПЕРТНЫЙ (МАКСИМАЛЬНЫЙ)', difficulty:'МАКСИМАЛЬНЫЙ',
+      title:'Разработка и управление программным обеспечением', short:'DevOps · релизы · цикл разработки', scene:'devops', accent:'#A78BFA',
+      questions:[
+        { q:'Что означает DevOps?',
+          options:['Совместную работу разработки и эксплуатации','Вид спорта','Тип видеокарты','Название браузера'],
+          correct:0, hint:'Dev + Ops = разработка вместе с эксплуатацией, чтобы релиз был быстрым.' },
+        { q:'Зачем нужен тест перед релизом?',
+          options:['Чтобы проверить, что всё работает и нет ошибок','Чтобы отвлечь команду','Чтобы потратить бюджет','Для красоты интерфейса'],
+          correct:0, hint:'Релиз без проверки — это стройка без приёмки.' }
+      ],
+      mini:{
+        type:'bugs', title:'ОХОТА НА БАГИ ПЕРЕД РЕЛИЗОМ', accent:'#A78BFA',
+        brief:'Тапни 4 красных жука-бага. Зелёные фичи не трогай — их релизить надо!',
+        hint:'Красный жук = баг, зелёный щит/код = фича. Тапаем только по жукам.',
+        bugs:4
+      }
+    }
+  ],
+
+  /* ---------- ЖИВЫЕ РЕПЛИКИ МАСКОТА (12+, без повторов подряд) ---------- */
+  chatLines:[
+    'Привет! Я — Комлев Даниил. Чем помочь?',
+    'Этот квест собрал Комлев Даниил. Не завали!',
+    'Если застрял — жми «Подсказать», я не осуждаю.',
+    'Пока Даниил Комлев пьёт чай, я тут за главного.',
+    'Снег на экране — мой рендер. С 25 января!',
+    'Всё летает в 60 FPS? Спасибо Даниилу',
+    'У меня всего 3 подсказки от Комлева. Береги их!',
+    'Уже прошёл часть уровней? Красава, так держать!',
+    'Если сайт тормозит — это вайфай, а не код Даниила.',
+    'Цифровая копия Комлева Даниила на связи. Жми дальше!',
+    'Горячий кофе перед парой решает. Проверено Даниилом.',
+    'Перечитай вопрос ещё раз — тут всё на чистую логику.'
+  ],
+
+  /* ---------- МИНИ-ОБЛАЧКО ПРИ ПРОСТОЕ ---------- */
+  idleLines:[
+    'Нажми на меня!',
+    'Застрял? Тапни по мне!',
+    'У меня есть 3 подсказки!'
+  ]
+};
+
+/* =====================================================================
+   STORAGE — безопасный ключ student_quest_2026_v5
+   ===================================================================== */
+const STORAGE_KEY = 'student_quest_2026_v5';
+const SERVICE_PIN = '06042008';
+let uidSeq = 0;
+const uid = () => 'u' + (++uidSeq);
+
+function defaultState(name, group){
+  return { v:6, name:name||'', group:group||'', unlocked:1, completed:[],
+          attemptsLeft:2, hintsLeft:3, hinted:{}, orders:{}, finished:false };
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return null;
+    const d = JSON.parse(raw);
+    if(!d || typeof d !== 'object') throw new Error('bad');
+        if(d.v !== 6) throw new Error('stale');
+    if(typeof d.name !== 'string' || typeof d.group !== 'string') throw new Error('bad');
+    if(!Array.isArray(d.completed)) d.completed = [];
+    if(typeof d.unlocked !== 'number' || d.unlocked < 1 || d.unlocked > 5) d.unlocked = 1;
+            const a = Number(d.attemptsLeft);
+    if(!Number.isFinite(a) || a < 0 || a > 2){ d.attemptsLeft = 2; }
+    else if(d.attemptsLeft <= 0){ localStorage.removeItem(STORAGE_KEY); return null; }
+    if(typeof d.hinted !== 'object' || d.hinted === null) d.hinted = {};
+    if(typeof d.orders !== 'object' || d.orders === null) d.orders = {};
+    const h = Number(d.hintsLeft); d.hintsLeft = (Number.isFinite(h) && h >= 0 && h <= 3) ? h : 3;
+    d.finished = !!d.finished;
+    return d;
+  }catch(e){
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(_){}
+    return null;
+  }
+}
+
+function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(_){}
+}
+
+/* =====================================================================
+   УТИЛИТЫ
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const shuffle = arr => { const a = arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+function resetQuest(){
+  try{ localStorage.removeItem(STORAGE_KEY); }catch(_){}
+  state = defaultState('', '');
+  currentLevelIdx = -1; currentQuestionIdx = -1;
+  mgCleanup();
+  const f = $('#fio'), g = $('#grp');
+  if(f) f.value=''; if(g) g.value='';
+  $('#e-fio').textContent=''; $('#e-grp').textContent='';
+  renderMap();
+  showScreen('screen-intro');
+}
+
+function toast(msg, ms){
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(()=>t.classList.remove('show'), ms||2600);
+}
+
+/* ---------- изометрия для 3D-сцен ---------- */
+const ISO = { cx:200, cy:158, s:1 };
+function ip(x,y,z){ return [ISO.cx + (x-y)*0.866*ISO.s, ISO.cy - (x+y)*0.5*ISO.s - z*ISO.s]; }
+function pts(a){ return a.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '); }
+function cyl(cx,cy,z,r,h,fill,op){
+  const rx=r*0.866, ry=r*0.5;
+  return `<ellipse cx="${cx}" cy="${cy-z}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="${fill}"/>`+
+         `<path d="M${(cx-rx).toFixed(1)},${(cy-z).toFixed(1)} L${(cx-rx).toFixed(1)},${cy} A ${rx.toFixed(1)} ${ry.toFixed(1)} 0 0 0 ${(cx+rx).toFixed(1)},${cy} L${(cx+rx).toFixed(1)},${(cy-z).toFixed(1)} Z" fill="${fill}" opacity="${op||.72}"/>`;
+}
+
+/* =====================================================================
+   ГЕНЕРАТОРЫ 3D-ИЗОМЕТРИЧЕСКИХ SVG-СЦЕН
+   ===================================================================== */
+const SCENES = {
+
+  /* LVL 01 — молекулярно-кулинарная станция: пар + термоконтроль */
+  culinary(){
+    const u=uid(), g1=u+'g', g2=u+'h';
+    let s='';
+    s+=`<defs><linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#6366F1"/></linearGradient>
+        <radialGradient id="${g2}"><stop offset="0" stop-color="#7DD3FC" stop-opacity=".95"/><stop offset="1" stop-color="#7DD3FC" stop-opacity="0"/></radialGradient></defs>`;
+
+    /* пол-сетка */
+    for(let i=-4;i<=4;i++){
+      const a=ip(i,-60,0), b=ip(i,60,0);
+      s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#38BDF8" stroke-opacity=".14"/>`;
+    }
+    for(let j=-4;j<=4;j++){
+      const a=ip(-60,j,0), b=ip(60,j,0);
+      s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#38BDF8" stroke-opacity=".14"/>`;
+    }
+
+    /* платформа */
+    const A=ip(-52,-52,0), B=ip(52,-52,0), C=ip(52,52,0), D=ip(-52,52,0);
+    s+=`<polygon points="${pts([A,B,C,D])}" fill="url(#${g1})" opacity=".2"/>`;
+    s+=`<polygon points="${pts([A,B,C,D])}" fill="none" stroke="#38BDF8" stroke-opacity=".5"/>`;
+
+    /* термокольцо */
+    const tc=ip(0,0,46);
+    s+=`<g class="sc-spin"><ellipse cx="${tc[0]}" cy="${tc[1]}" rx="72" ry="20" fill="none" stroke="#FCD34D" stroke-width="2.4" opacity=".85"/>
+        <ellipse cx="${tc[0]}" cy="${tc[1]}" rx="52" ry="14" fill="none" stroke="#38BDF8" stroke-width="1.2" opacity=".6"/></g>`;
+
+    /* котёл */
+    const pot=ip(0,0,0);
+    s+=cyl(pot[0],pot[1],0,34,58,'url(#'+g1+')',.78);
+    s+=`<ellipse cx="${pot[0]}" cy="${(pot[1]-58).toFixed(1)}" rx="29.4" ry="17" fill="#0B1226"/>`;
+    s+=`<ellipse cx="${pot[0]}" cy="${(pot[1]-58).toFixed(1)}" rx="29.4" ry="17" fill="none" stroke="#7DD3FC" stroke-width="1.6"/>`;
+
+    /* пар */
+    for(let i=0;i<4;i++){
+      const dx=[-16,-5,6,17][i], dly=(i*0.42).toFixed(2);
+      s+=`<path class="sc-steam" style="animation-delay:${dly}s" d="M${pot[0]+dx},${(pot[1]-62).toFixed(1)} q 8,-16 -3,-30 q -9,-14 2,-28" stroke="#7DD3FC" stroke-width="2.2" fill="none" opacity=".55" stroke-linecap="round"/>`;
+    }
+
+    /* молекулы */
+    const nodes=[[ip(-64,26,30),4],[ip(66,-18,44),4],[ip(30,70,18),3.4],[ip(-40,-58,52),3.4]];
+    s+=`<g class="sc-mol">`;
+    nodes.forEach(n=>{ s+=`<circle cx="${n[0][0]}" cy="${n[0][1]}" r="${n[1]+2}" fill="#FCD34D" opacity=".9"/>
+                         <circle cx="${n[0][0]}" cy="${n[0][1]}" r="${n[1]+8}" fill="url(#${g2})" opacity=".5"/>`; });
+    s+=`<line x1="${nodes[0][0][0]}" y1="${nodes[0][0][1]}" x2="${pot[0]}" y2="${(pot[1]-40).toFixed(1)}" stroke="#FCD34D" stroke-opacity=".35"/>
+        <line x1="${nodes[1][0][0]}" y1="${nodes[1][0][1]}" x2="${pot[0]}" y2="${(pot[1]-40).toFixed(1)}" stroke="#FCD34D" stroke-opacity=".35"/>`;
+    s+=`</g>`;
+
+    /* датчик температуры */
+    const d=ip(-70,-40,6);
+    s+=`<rect x="${d[0]-9}" y="${d[1]-22}" width="18" height="30" rx="5" fill="#1E2A4C" stroke="#38BDF8" stroke-opacity=".7"/>
+        <circle cx="${d[0]}" cy="${(d[1]-10).toFixed(1)}" r="4.6" fill="#FCD34D" class="sc-blink"/>`;
+
+    return s;
+  },
+
+  /* LVL 02 — весы правосудия + ледяной щит */
+  justice(){
+    const u=uid(), g1=u+'g', g2=u+'h';
+    let s='';
+    s+=`<defs><linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FCD34D"/><stop offset="1" stop-color="#B45309"/></linearGradient>
+        <radialGradient id="${g2}"><stop offset="0" stop-color="#BAE6FD" stop-opacity=".85"/><stop offset="1" stop-color="#BAE6FD" stop-opacity="0"/></radialGradient></defs>`;
+
+    /* ледяной щит */
+    const sh=ip(0,0,26);
+    s+=`<g class="sc-shield"><polygon points="${pts([ip(-78,-40,10),ip(0,-70,10),ip(78,-40,10),ip(78,50,10),ip(0,80,10),ip(-78,50,10)])}" fill="url(#${g2})" opacity=".3"/>
+        <polygon points="${pts([ip(-78,-40,10),ip(0,-70,10),ip(78,-40,10),ip(78,50,10),ip(0,80,10),ip(-78,50,10)])}" fill="none" stroke="#BAE6FD" stroke-width="2" opacity=".7"/>
+        <path d="M${sh[0]},${(sh[1]-46).toFixed(1)} L${sh[0]},${(sh[1]+38).toFixed(1)}" stroke="#E0F2FE" stroke-width="1.4" opacity=".5"/></g>`;
+
+    /* колонна */
+    const base=ip(0,0,0);
+    s+=`<polygon points="${pts([ip(-26,-26,0),ip(26,-26,0),ip(26,26,0),ip(-26,26,0)])}" fill="url(#${g1})" opacity=".35"/>`;
+    s+=`<rect x="${base[0]-7}" y="${(base[1]-96).toFixed(1)}" width="14" height="96" rx="4" fill="url(#${g1})" opacity=".85"/>`;
+
+    /* балка весов */
+    const beam=ip(0,0,92);
+    s+=`<g class="sc-beam"><line x1="${beam[0]-76}" y1="${beam[1]}" x2="${beam[0]+76}" y2="${beam[1]}" stroke="#FCD34D" stroke-width="3.4" stroke-linecap="round"/>
+        <circle cx="${beam[0]}" cy="${beam[1]}" r="5.4" fill="#FEF3C7"/>`;
+    /* чаши */
+    s+=`<path d="M${(beam[0]-76).toFixed(1)},${beam[1]} L${(beam[0]-92).toFixed(1)},${(beam[1]+34).toFixed(1)} M${(beam[0]-76).toFixed(1)},${beam[1]} L${(beam[0]-60).toFixed(1)},${(beam[1]+34).toFixed(1)}" stroke="#FCD34D" stroke-width="1.8"/>
+        <path d="M${(beam[0]-92).toFixed(1)},${(beam[1]+34).toFixed(1)} A 16 8 0 0 0 ${(beam[0]-60).toFixed(1)},${(beam[1]+34).toFixed(1)} Z" fill="url(#${g1})" opacity=".9"/>`;
+    s+=`<path d="M${(beam[0]+76).toFixed(1)},${beam[1]} L${(beam[0]+92).toFixed(1)},${(beam[1]+34).toFixed(1)} M${(beam[0]+76).toFixed(1)},${beam[1]} L${(beam[0]+60).toFixed(1)},${(beam[1]+34).toFixed(1)}" stroke="#FCD34D" stroke-width="1.8"/>
+        <path d="M${(beam[0]+92).toFixed(1)},${(beam[1]+34).toFixed(1)} A 16 8 0 0 0 ${(beam[0]+60).toFixed(1)},${(beam[1]+34).toFixed(1)} Z" fill="url(#${g1})" opacity=".9"/>`;
+    s+=`</g>`;
+
+    /* искры */
+    for(let i=0;i<5;i++){
+      const x=[-88,72,-64,88,0][i], y=[-30,20,-52,44,-14][i];
+      s+=`<circle class="sc-spark" style="animation-delay:${(i*0.3).toFixed(2)}s" cx="${base[0]+x}" cy="${base[1]+y}" r="2.6" fill="#FEF3C7"/>`;
+    }
+    return s;
+  },
+
+  /* LVL 03 — blueprint-каркас здания + лазерный сканер + кран */
+  blueprint(){
+    const u=uid(), g1=u+'g', g2=u+'h';
+    let s='';
+    s+=`<defs><linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#38BDF8"/></linearGradient>
+        <linearGradient id="${g2}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DD3FC" stop-opacity=".95"/><stop offset="1" stop-color="#7DD3FC" stop-opacity="0"/></linearGradient>
+        <clipPath id="${u}c"><polygon points="${pts([ip(-46,-46,0),ip(46,-46,0),ip(46,46,0),ip(-46,46,0)])}"/><rect x="120" y="30" width="180" height="150"/></clipPath></defs>`;
+
+    /* сетка */
+    for(let i=-5;i<=5;i++){ const a=ip(i,-70,0), b=ip(i,70,0); s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#6366F1" stroke-opacity=".12"/>`; }
+    for(let j=-5;j<=5;j++){ const a=ip(-70,j,0), b=ip(70,j,0); s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#6366F1" stroke-opacity=".12"/>`; }
+
+    /* каркас */
+    const H=96, F=4;
+    s+=`<g class="sc-frame">`;
+    for(let f=0;f<=F;f++){
+      const z=(H/F)*f;
+      const p=[ip(-46,-46,z),ip(46,-46,z),ip(46,46,z),ip(-46,46,z)];
+      s+=`<polygon points="${pts(p)}" fill="none" stroke="#7DD3FC" stroke-width="${f===0?2:1.2}" opacity="${f===0?.9:.5}"/>`;
+    }
+    const corners=[[-46,-46],[46,-46],[46,46],[-46,46]];
+    corners.forEach(c=>{ const a=ip(c[0],c[1],0), b=ip(c[0],c[1],H); s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#A5B4FC" stroke-width="1.6" opacity=".7"/>`; });
+    /* диагональ-раскос */
+    s+=`<line x1="${ip(-46,-46,0)[0]}" y1="${ip(-46,-46,0)[1]}" x2="${ip(46,46,H)[0]}" y2="${ip(46,46,H)[1]}" stroke="#38BDF8" stroke-width="1.1" opacity=".45"/>`;
+    s+=`</g>`;
+
+    /* лазерный сканер */
+    s+=`<g clip-path="url(#${u}c)"><rect class="sc-scan" x="90" y="${(ISO.cy-120).toFixed(1)}" width="230" height="4" fill="url(#${g2})"/></g>`;
+
+    /* кран */
+    const cr=ip(-78,52,0);
+    s+=`<g class="sc-crane"><line x1="${cr[0]}" y1="${cr[1]}" x2="${cr[0]}" y2="${(cr[1]-118).toFixed(1)}" stroke="#FCD34D" stroke-width="2.6"/>
+        <line x1="${cr[0]}" y1="${(cr[1]-118).toFixed(1)}" x2="${(cr[0]+72).toFixed(1)}" y2="${(cr[1]-112).toFixed(1)}" stroke="#FCD34D" stroke-width="2.6"/>
+        <line x1="${(cr[0]+58).toFixed(1)}" y1="${(cr[1]-114).toFixed(1)}" x2="${(cr[0]+58).toFixed(1)}" y2="${(cr[1]-72).toFixed(1)}" stroke="#BAE6FD" stroke-width="1.2"/>
+        <rect x="${(cr[0]+50).toFixed(1)}" y="${(cr[1]-74).toFixed(1)}" width="16" height="13" rx="3" fill="#FCD34D" opacity=".9"/></g>`;
+
+    /* датчики */
+    s+=`<circle class="sc-blink" cx="${ip(0,0,H)[0]}" cy="${(ISO.cy-H).toFixed(1)}" r="5" fill="#7DD3FC"/>`;
+    return s;
+  },
+
+  /* LVL 04 — серверная архитектура + импульсы данных + кристаллическое ядро */
+  server(){
+    const u=uid(), g1=u+'g', g2=u+'h';
+    let s='';
+    s+=`<defs><linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#6366F1"/></linearGradient>
+        <radialGradient id="${g2}"><stop offset="0" stop-color="#A5B4FC" stop-opacity=".95"/><stop offset="1" stop-color="#A5B4FC" stop-opacity="0"/></radialGradient></defs>`;
+
+    /* пол */
+    const A=ip(-64,-64,0), B=ip(64,-64,0), C=ip(64,64,0), D=ip(-64,64,0);
+    s+=`<polygon points="${pts([A,B,C,D])}" fill="url(#${g1})" opacity=".12"/>`;
+    for(let i=-4;i<=4;i++){ const a=ip(i,-58,0), b=ip(i,58,0); s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#38BDF8" stroke-opacity=".1"/>`; }
+
+    /* стойки серверов */
+    const racks=[[-46,-20],[0,-20],[46,-20]];
+    s+=`<g class="sc-racks">`;
+    racks.forEach(r=>{
+      const p=ip(r[0],r[1],0), z=78;
+      s+=cyl(p[0],p[1],0,24,z,'#1E2A4C',.9);
+      for(let k=0;k<5;k++){
+        const zz=z-((k+1)*13);
+        s+=`<rect x="${(p[0]-21).toFixed(1)}" y="${(p[1]-zz).toFixed(1)}" width="42" height="9" rx="2.5" fill="#2E3A5C"/>`;
+        s+=`<circle class="sc-led" style="animation-delay:${(k*0.28).toFixed(2)}s" cx="${(p[0]+14).toFixed(1)}" cy="${(p[1]-zz+4.5).toFixed(1)}" r="2.6" fill="#34D399"/>`;
+      }
+    });
+    s+=`</g>`;
+
+    /* кристаллическое ядро */
+    const core=ip(0,0,118);
+    s+=`<g class="sc-core"><polygon points="${pts([ip(-26,-26,118),ip(26,-26,118),ip(26,26,118),ip(-26,26,118)])}" fill="url(#${g2})" opacity=".5"/>
+        <polygon points="${pts([ip(-26,-26,118),ip(0,0,140),ip(26,-26,118)])}" fill="#A5B4FC" opacity=".75"/>
+        <polygon points="${pts([ip(26,-26,118),ip(0,0,140),ip(26,26,118)])}" fill="#38BDF8" opacity=".7"/>
+        <polygon points="${pts([ip(-26,26,118),ip(0,0,140),ip(26,26,118)])}" fill="#6366F1" opacity=".65"/>
+        <circle cx="${core[0]}" cy="${(core[1]-14).toFixed(1)}" r="30" fill="url(#${g2})" opacity=".35"/></g>`;
+
+    /* импульсы данных */
+    s+=`<g class="sc-pulse">`;
+    [[-46,-20],[0,-20],[46,-20]].forEach((r,i)=>{
+      const p=ip(r[0],r[1],78), c=ip(0,0,118);
+      s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${c[0]}" y2="${(c[1]-6).toFixed(1)}" stroke="#38BDF8" stroke-width="1.4" opacity=".5"/>`;
+    });
+    s+=`<circle class="sc-dot" style="animation-delay:0s" cx="${ip(-46,-20,78)[0]}" cy="${(ip(-46,-20,78)[1]).toFixed(1)}" r="3.4" fill="#7DD3FC"/>
+        <circle class="sc-dot" style="animation-delay:.5s" cx="${ip(46,-20,78)[0]}" cy="${(ip(46,-20,78)[1]).toFixed(1)}" r="3.4" fill="#A5B4FC"/>
+        <circle class="sc-dot" style="animation-delay:1s" cx="${ip(0,-20,78)[0]}" cy="${(ip(0,-20,78)[1]).toFixed(1)}" r="3.4" fill="#FCD34D"/></g>`;
+    return s;
+  },
+
+  /* LVL 05 — кинетическая схема DevOps: шестерни + график релиза */
+  devops(){
+    const u=uid(), g1=u+'g', g2=u+'h';
+    let s='';
+    s+=`<defs><linearGradient id="${g1}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#A78BFA"/><stop offset="1" stop-color="#38BDF8"/></linearGradient>
+        <linearGradient id="${g2}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6366F1" stop-opacity=".9"/><stop offset="1" stop-color="#7DD3FC" stop-opacity=".95"/></linearGradient></defs>`;
+
+    /* подложка-цикл */
+    const A=ip(-72,-40,0), B=ip(72,-40,0), C=ip(72,60,0), D=ip(-72,60,0);
+    s+=`<polygon points="${pts([A,B,C,D])}" fill="url(#${g1})" opacity=".1"/>`;
+    s+=`<path class="sc-cycle" d="M ${ip(-58,-34,0)[0]} ${ip(-58,-34,0)[1]} A 62 22 0 1 1 ${ip(58,-34,0)[0]} ${ip(58,-34,0)[1]}" fill="none" stroke="#A78BFA" stroke-width="1.6" opacity=".5"/>`;
+
+    /* шестерни */
+    const gear=(cx,cy,r,n,cls)=>{
+      let d='';
+      for(let i=0;i<n;i++){
+        const a=(i/n)*Math.PI*2;
+        const x1=cx+Math.cos(a)*(r-6), y1=cy+Math.sin(a)*(r-6);
+        const x2=cx+Math.cos(a)*(r+7), y2=cy+Math.sin(a)*(r+7);
+        d+=`M${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)} `;
+      }
+      return `<g class="${cls}"><circle cx="${cx}" cy="${cy}" r="${r-6}" fill="#2E3A5C" stroke="url(#${g1})" stroke-width="2.4"/>
+              <path d="${d}" stroke="url(#${g1})" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+              <circle cx="${cx}" cy="${cy}" r="${r*0.35}" fill="#0B1226" stroke="#7DD3FC" stroke-opacity=".6"/></g>`;
+    };
+    const gA=ip(-48,-10,42), gB=ip(48,-10,42);
+    s+=gear(gA[0],gB[1]-0,gA[1],30,9,'sc-gear-a');
+    s+=gear(gB[0],gB[1],gB[1],22,7,'sc-gear-b');
+
+    /* график релиза */
+    const bars=[18,34,52,76];
+    let bx=ip(-58,52,0)[0];
+    s+=`<line x1="${bx-14}" y1="${(ISO.cy+2).toFixed(1)}" x2="${bx+96}" y2="${(ISO.cy+2).toFixed(1)}" stroke="#7DD3FC" stroke-opacity=".5"/>`;
+    bars.forEach((h,i)=>{
+      s+=`<rect class="sc-bar" style="animation-delay:${(i*0.22).toFixed(2)}s;transform-origin:${(bx+i*26+10).toFixed(1)}px ${(ISO.cy+2).toFixed(1)}px" x="${bx+i*26}" y="${(ISO.cy-h).toFixed(1)}" width="18" height="${h}" rx="4" fill="url(#${g2})"/>`;
+    });
+
+    /* маркер релиза */
+    s+=`<circle class="sc-blink" cx="${bx+3*26+9}" cy="${(ISO.cy-76).toFixed(1)}" r="5.4" fill="#FCD34D"/>
+        <line x1="${bx+3*26+9}" y1="${(ISO.cy-70).toFixed(1)}" x2="${bx+3*26+9}" y2="${(ISO.cy+2).toFixed(1)}" stroke="#FCD34D" stroke-width="1.2" opacity=".5"/>`;
+    return s;
+  }
+};
+
+/* =====================================================================
+   СОСТОЯНИЕ + НАВИГАЦИЯ
+   ===================================================================== */
+let state = null;
+let currentLevelIdx = -1;      /* индекс уровня в QUEST_CONFIG.levels */
+let currentQuestionIdx = -1;   /* индекс вопроса внутри уровня (после перемешивания) */
+let screenId = 'screen-intro';
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el = document.getElementById(id);
+  if(el){ el.classList.add('active'); screenId = id; }
+  window.scrollTo({top:0, behavior:'instant'});
+}
+
+/* =====================================================================
+   КАРТА УРОВНЕЙ — renderMap() с безопасной генерацией SVG
+   ===================================================================== */
+function renderMap(){
+  const grid = $('#mapGrid');
+  if(!grid) return;
+  grid.innerHTML = '';
+
+  QUEST_CONFIG.levels.forEach((lvl, i)=>{
+    let sceneHTML = '';
+    try{
+      sceneHTML = SCENES[lvl.scene] ? `<svg class="scene-svg" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet">${SCENES[lvl.scene]()}</svg>` : '';
+
+    }catch(err){
+      console.warn('scene error', lvl.id, err);
+      sceneHTML = `<svg class="scene-svg" viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet"><circle cx="200" cy="130" r="46" fill="${lvl.accent}" opacity=".25"/><circle cx="200" cy="130" r="78" fill="none" stroke="${lvl.accent}" stroke-opacity=".4"/></svg>`;
+    }
+
+    const done = state.completed.includes(lvl.id);
+    const unlocked = i < state.unlocked;
+    const card = document.createElement('article');
+    card.className = 'card lvl-card' + (done ? ' done' : '') + (!unlocked ? ' locked' : '');
+    card.setAttribute('role','button');
+    card.tabIndex = 0;
+    card.innerHTML = `
+      <div class="scene">${sceneHTML}</div>
+      <div class="lvl-body">
+        <div class="lvl-topline">
+          <span class="chip lv mono">${lvl.label}</span>
+          ${done ? `<span class="chip done mono">✓ ПРОЙДЕНО</span>` : ''}
+        </div>
+        <h3 class="lvl-title">${lvl.title}</h3>
+        <div class="lvl-meta"><span>${lvl.short}</span><span>2 ВОПРОСА + МИНИ-ИГРА</span></div>
+        ${!unlocked ? `<div class="lock-note mono">ЗАПЕРТО · ОТКРОЙ ПРЕДЫДУЩИЙ УРОВЕНЬ</div>` : ''}
+      </div>`;
+
+    const open = ()=>{
+      if(!unlocked){ toast('Уровень ещё закрыт — сначала пройди предыдущий.'); return; }
+      openLevel(i);
+    };
+    card.addEventListener('click', open);
+    card.addEventListener('keydown', e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); } });
+
+    grid.appendChild(card);
+  });
+
+  /* яркая кнопка «Результат» после всех 5 уровней */
+  if(state.completed.length === QUEST_CONFIG.levels.length){
+    const fin = document.createElement('article');
+    fin.className = 'card';
+    fin.style.maxWidth = '100%';
+    fin.innerHTML = `
+      <div style="display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;padding:8px">
+        <span class="mono" style="color:#FCD34D">УСПЕШНО ВЫПОЛНЕНО // 05 ИЗ 05</span>
+        <h2 class="h-l">Квест пройден полностью!</h2>
+        <p class="sub">Ты прошёл все пять уровней и выиграл во всех мини-играх. Забери свой коллекционный сертификат.</p>
+        <button class="btn gold" id="btnResult" style="padding:16px 30px;font-size:1.05rem">Результат →</button>
+      </div>`;
+    grid.appendChild(fin);
+    const b = fin.querySelector('#btnResult');
+    b.addEventListener('click', ()=>{ state.finished = true; saveState(); openCertificate(); });
+  }
+
+  $('#st-done').textContent = state.completed.length;
+    $('#st-hints').textContent = state.hintsLeft;
+  const at = $('#st-attempts'); if(at) at.textContent = state.attemptsLeft;
+  $('#st-name').textContent = (state.name || '—').split(' ').slice(0,2).join(' ') || '—';
+}
+
+/* =====================================================================
+   ТЕСТ — ШАГИ: 1/3 вопрос, 2/3 вопрос, 3/3 мини-игра
+   ===================================================================== */
+const idx = () => currentLevelIdx;
+
+function setMode(mode){ /* 'q' | 'mg' */
+  const q = $('#t-qcard'), m = $('#t-mgcard');
+  if(!q || !m) return;
+  q.style.display = (mode==='q') ? '' : 'none';
+  m.style.display = (mode==='mg') ? '' : 'none';
+}
+
+function ensureOrder(idx){
+  const lvl = QUEST_CONFIG.levels[idx];
+  if(!state.orders[lvl.id]){
+    state.orders[lvl.id] = {
+      qOrder: shuffle([0,1]),
+      optMaps: [shuffle([0,1,2,3]), shuffle([0,1,2,3])]
+    };
+    saveState();
+  }
+  return state.orders[lvl.id];
+}
+
+function openLevel(idx){
+  currentLevelIdx = idx;
+  mgCleanup();
+  saveState();
+  startQuestion(0);
+  showScreen('screen-test');
+}
+
+function startQuestion(qPos){
+  const lvl = QUEST_CONFIG.levels[idx()];
+  const ord = ensureOrder(currentLevelIdx);
+  currentQuestionIdx = qPos;
+  mgCleanup();
+  setMode('q');
+  const realQ = lvl.questions[ord.qOrder[qPos]];
+  const optMap = ord.optMaps[qPos];
+
+  $('#t-stage').textContent = 'Уровень // ' + lvl.stage + ' · ШАГ ' + (qPos+1) + ' ИЗ 3';
+  renderCrystals(state.attemptsLeft);
+
+  $('#t-q').textContent = realQ.q;
+  const box = $('#t-opts'); box.innerHTML = '';
+  optMap.forEach((origIdx, pos)=>{
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.type = 'button';
+    btn.innerHTML = `<span class="key">${String.fromCharCode(65+pos)}</span><span>${realQ.options[origIdx]}</span>`;
+    btn.addEventListener('click', ()=>answer(pos, origIdx));
+    box.appendChild(btn);
+  });
+
+  const hb = $('#t-hint');
+  hb.classList.remove('show');
+  hb.textContent = '';
+}
+
+function renderCrystals(left){
+  const c = $('#t-crystals'); c.innerHTML = '';
+  for(let i=0;i<2;i++){
+    const s = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    s.setAttribute('viewBox','0 0 34 44'); s.setAttribute('class','crystal' + (i >= left ? ' burned' : ''));
+    s.innerHTML = `<defs><linearGradient id="cg${uid()}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#BAE6FD"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs>
+      <polygon points="17,2 30,14 24,40 10,40 4,14" fill="url(#cg${uid()})" opacity=".9"/>
+      <path d="M17,2 L17,40 M4,14 L24,40 M30,14 L10,40" stroke="#E0F2FE" stroke-width="1.1" fill="none" opacity=".55"/>`;
+    c.appendChild(s);
+  }
+}
+
+function answer(pos, origIdx){
+  const lvl = QUEST_CONFIG.levels[idx()];
+  const realQ = lvl.questions[ensureOrder(currentLevelIdx).qOrder[currentQuestionIdx]];
+  const opts = document.querySelectorAll('#t-opts .opt');
+  opts.forEach(o=>o.disabled = true);
+
+  if(origIdx === realQ.correct){
+    opts[pos].classList.add('correct');
+    mascotMood('happy', 'Верно! ^ ^');
+    setTimeout(()=>{
+      if(currentQuestionIdx === 0) startQuestion(1);
+      else startMiniGame();
+    }, 900);
+  }else{
+    opts[pos].classList.add('wrong');
+    const correctPos = ensureOrder(currentLevelIdx).optMaps.indexOf(realQ.correct);
+    if(correctPos >= 0) opts[correctPos].classList.add('correct');
+
+    if(!burnCrystal()) return;
+    mascotMood('sad', 'Не-а. Попробуй ещё раз — кристалл уже потратил.');
+    setTimeout(()=>startQuestion(currentQuestionIdx), 1400);
+  }
+}
+
+/* ---------- общий расход кристалла (вопросы + мини-игры) ---------- */
+function burnCrystal(){
+  state.attemptsLeft -= 1;
+  saveState();
+  renderCrystals(state.attemptsLeft);
+  if(state.attemptsLeft <= 0){
+    setTimeout(()=>{ mgCleanup(); showScreen('screen-fail'); }, 900);
+    return false;
+  }
+  return true; /* можно продолжать */
+}
+
+/* ---------- завершение уровня (только после победы в мини-игре) ---------- */
+function finishLevel(){
+  const lvl = QUEST_CONFIG.levels[idx()];
+  if(!state.completed.includes(lvl.id)) state.completed.push(lvl.id);
+  if(state.unlocked < Math.min(5, currentLevelIdx+2)) state.unlocked = currentLevelIdx + 2;
+  saveState();
+  mgCleanup();
+  mascotMood('happy', 'Уровень пройден! Дальше — карта.');
+  renderMap();
+  showScreen('screen-map');
+}
+
+/* =====================================================================
+   МИНИ-ИГРЫ — общий API и «game juice»  (исправленная версия)
+   ===================================================================== */
+const MG = { active:null };
+
+function mgCleanup(){
+  if(MG.active){
+    try{ if(typeof MG.active.stop === 'function') MG.active.stop(); }catch(_){}
+    MG.active = null;
+  }
+}
+
+/* --- частицы / бейджи / прогресс --- */
+const SPARK = { parts:[], raf:null, ctx:null };
+function initSpark(){
+  const c = $('#spark'); if(!c) return;
+  SPARK.ctx = c.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio||1, 2);
+  function size(){ c.width = innerWidth*dpr; c.height = innerHeight*dpr; SPARK.ctx.setTransform(dpr,0,0,dpr,0,0); }
+  addEventListener('resize', size, {passive:true}); size();
+}
+function burst(x,y,color,n){
+  const ctx = SPARK.ctx; if(!ctx) return;
+  for(let i=0;i<(n||14);i++){
+    const a = Math.random()*Math.PI*2, sp = 1.6+Math.random()*3.4;
+    SPARK.parts.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1.2,l:(0.5+Math.random()*0.7),r:1.4+Math.random()*2.6,c:color});
+  }
+  if(!SPARK.raf) SPARK.raf = requestAnimationFrame(sparkLoop);
+}
+function sparkLoop(){
+  const ctx = SPARK.ctx; if(!ctx){ SPARK.raf=null; return; }
+  ctx.clearRect(0,0,innerWidth,innerHeight);
+  let alive=false;
+  for(const p of SPARK.parts){
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.12; p.l-=0.028;
+    if(p.l>0) alive=true;
+    ctx.globalAlpha = Math.max(0,p.l); ctx.fillStyle=p.c;
+    ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  SPARK.parts = SPARK.parts.filter(p=>p.l>0);
+  if(alive) SPARK.raf = requestAnimationFrame(sparkLoop); else { ctx.clearRect(0,0,innerWidth,innerHeight); SPARK.raf=null; }
+}
+
+function popBadge(text, x, y, bad){
+  const card = $('#t-mgcard'); if(!card) return;
+  const r = card.getBoundingClientRect();
+  const b = document.createElement('div');
+  b.className = 'juice-badge' + (bad?' bad':'');
+  b.textContent = text;
+  b.style.left = Math.max(4, x - r.left - 30) + 'px';
+  b.style.top  = Math.max(4, y - r.top - 12) + 'px';
+  card.appendChild(b);
+  setTimeout(()=>b.remove(), 950);
+}
+
+function mgProgress(p){
+  const f = $('#mg-fill'); if(f) f.style.width = Math.round(Math.min(1,p)*100) + '%';
+}
+
+/* =====================================================================
+   ЗАЩИТА ОТ ДВОЙНОГО ЗАВЕРШЕНИЯ УРОВНЯ  (главное исправление)
+   ===================================================================== */
+function mgGuard(){ return !(MG.active && MG.active.won); }
+
+function mgWin(text){
+  if(!MG.active || MG.active.won) return false;
+  MG.active.won = true;                       /* больше никаких действий в мини-игре */
+  mascotMood('happy', text || 'Уровень пройден!');
+  setTimeout(()=>{ finishLevel(); }, 700);   /* ровно один переход на карту */
+  return true;
+}
+
+/* ---------- запуск мини-игры (шаг 3/3 уровня) ---------- */
+function startMiniGame(){
+  const lvl = QUEST_CONFIG.levels[idx()];
+  mgCleanup();
+  setMode('mg');
+  $('#t-stage').textContent = 'Уровень // ' + lvl.stage + ' · ШАГ 3 ИЗ 3';
+  renderCrystals(state.attemptsLeft);
+  $('#mg-title').textContent = lvl.mini.title;
+  $('#mg-brief').textContent = lvl.mini.brief || '';
+  $('#mg-chip').textContent = 'МИНИ-ИГРА // ' + lvl.stage;
+  mgProgress(0);
+
+  const body = $('#mg-body'); body.innerHTML = '';
+  MG.active = { level:lvl, won:false, stop:null };
+
+  switch(lvl.mini.type){
+    case 'order':    MG.order(body, lvl); break;
+    case 'verdict':  MG.verdict(body, lvl); break;
+    case 'crane':    MG.crane(body, lvl); break;
+    case 'sequence': MG.sequence(body, lvl); break;
+    case 'bugs':     MG.bugs(body, lvl); break;
+    default: body.innerHTML = '<p class="mg-brief">Мини-игра не найдена.</p>'; break;
+  }
+
+  mascotMood('happy', 'Финальный шаг! Мини-игра по специальности.');
+}
+
+/* ===================== LVL 01 · ШЕФ-ПОВАР ===================== */
+MG.order = function(body, lvl){
+  const cfg = lvl.mini;
+  let step = 0;
+  body.innerHTML = `
+    <div class="ord-grid" id="ordGrid"></div>
+    <div class="pot-wrap">
+      <svg class="pot-svg" viewBox="0 0 240 150" aria-hidden="true">
+        <defs><linearGradient id="pG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#6366F1"/></linearGradient></defs>
+        <g class="steam-line" stroke="#7DD3FC" stroke-width="2.4" fill="none" opacity=".5" stroke-linecap="round">
+          <path d="M96 40 q 8,-18 -3,-32"/><path d="M118 40 q 8,-18 -3,-32"/><path d="M140 40 q 8,-18 -3,-32"/>
+        </g>
+        <ellipse cx="120" cy="52" rx="62" ry="17" fill="none" stroke="#FCD34D" stroke-width="2.4" opacity=".85"/>
+        <path d="M58 52 L58 96 A 62 17 0 0 0 182 96 L182 52 Z" fill="url(#pG)" opacity=".8"/>
+        <ellipse cx="120" cy="52" rx="62" ry="17" fill="#0B1226"/>
+        <ellipse cx="120" cy="52" rx="48" ry="13" fill="#FCD34D" opacity=".22"/>
+      </svg>
+    </div>`;
+
+  const grid = body.querySelector('#ordGrid');
+  const order = shuffle(cfg.steps.map((s,i)=>({i:i})));
+  order.forEach(o=>{
+    const s = cfg.steps[o.i];
+    const c = document.createElement('button');
+    c.className = 'ord-card mg-in';
+    c.type = 'button';
+    c.innerHTML = `<span class="ord-num mono">ЭТАП</span><div class="ord-ico">${QUEST_CONFIG.icons[s.icon]}</div><span>${s.label}</span>`;
+    c.addEventListener('click', e=>{
+      if(!mgGuard()) return;                       /* уровень уже закрыт */
+      if(c.classList.contains('done')) return;
+      const x = e.clientX, y = e.clientY;
+      if(o.i === step){
+        c.classList.add('done');
+        burst(x,y,'#FCD34D',16);
+        popBadge(['ОТЛИЧНО!','В ТОЧКУ!','НА ВРЕМЯ!'][step], x, y);
+        step++;
+        mgProgress(step/cfg.steps.length);
+        if(step === cfg.steps.length) mgWin('Идеально! Блюдо подано.');
+      }else{
+        c.classList.add('wrong');
+        burst(x,y,'#F87171',12);
+        popBadge('НЕ ПОРЯДОК!', x, y, true);
+        if(!burnCrystal()) return;
+        setTimeout(()=>{ step = 0; mgProgress(0); grid.querySelectorAll('.ord-card').forEach(el=>el.classList.remove('done','wrong')); }, 700);
+      }
+    });
+    grid.appendChild(c);
+  });
+};
+
+/* ===================== LVL 02 · ВЕРДИКТ (свайп) — ИСПРАВЛЕНО ===================== */
+MG.verdict = function(body, lvl){
+  const cfg = lvl.mini;
+  let i = 0;
+  body.innerHTML = `
+    <div class="swipe-stage" id="vStage"></div>
+    <div class="verdict-btns">
+      <button class="vbtn no" id="vNo" type="button">← Нарушение</button>
+      <button class="vbtn ok" id="vOk" type="button">По закону →</button>
+    </div>`;
+
+  const stage = body.querySelector('#vStage');
+
+  function renderCard(){
+    if(!mgGuard()) return;                 /* уровень уже закрыт */
+    const cs = cfg.cases[i];               /* защита от i >= cases.length */
+    if(!cs){ stage.innerHTML = ''; return; }
+
+    stage.innerHTML = '';
+    const c = document.createElement('div');
+    c.className = 'vcard mg-in';
+    c.innerHTML = `<span class="vstamp ok">ПО ЗАКОНУ</span><span class="vstamp no">НАРУШЕНИЕ</span>
+      <svg width="46" height="46" viewBox="0 0 48 48" fill="none" stroke="#FCD34D" stroke-width="2.4" stroke-linecap="round"><path d="M12 12l10 10"/><rect x="20" y="18" width="14" height="7" rx="2" transform="rotate(35 27 21)"/><path d="M9 36h30"/></svg>
+      <p class="vcard-text">${cs.text}</p><span class="vcard-sub">СМАХНИ ВЛЕВО / ВПРАВО</span>`;
+    stage.appendChild(c);
+
+    let sx = null, dragging = false;
+    c.addEventListener('pointerdown', e=>{ if(!mgGuard()) return; sx = e.clientX; dragging = true; try{c.setPointerCapture(e.pointerId);}catch(_){} });
+    c.addEventListener('pointermove', e=>{
+      if(!dragging || !mgGuard()) return;
+      const dx = e.clientX - sx;
+      c.style.transform = `translateX(${dx}px) rotate(${dx/26}deg)`;
+    });
+    c.addEventListener('pointerup', e=>{
+      dragging = false;
+      if(!mgGuard()){ c.style.transform=''; return; }
+      const dx = e.clientX - (sx||0);
+      if(Math.abs(dx) > 84){ decide(dx>0, e.clientX, e.clientY); }
+      else { c.style.transform = ''; }
+    });
+    c.addEventListener('pointercancel', ()=>{ dragging=false; const el=stage.querySelector('.vcard'); if(el) el.style.transform=''; });
+  }
+
+  function decide(ok, x, y){
+    if(!mgGuard()) return;
+    const cs = cfg.cases[i];
+    if(!cs) return;                        /* больше нет карточек — не падаем */
+
+    const good = (cs.verdict === ok);
+    stage.querySelectorAll('.vcard').forEach(el=>{ el.style.transform=''; });
+    burst(x||innerWidth/2, y||innerHeight/2, good?'#34D399':'#F87171', 16);
+
+    if(good){
+      popBadge('ВЕРДИКТ ВЫНЕСЕН!', x, y);
+      i++;
+      mgProgress(i/cfg.cases.length);
+      /* КЛЮЧЕВОЕ: после последней карточки — не рисуем новую, а закрываем уровень */
+      if(i >= cfg.cases.length){ mgWin('Вердикт вынесен! Все три ситуации разобраны.'); }
+      else { setTimeout(renderCard, 520); }
+    }else{
+      popBadge('ОШИБКА ВЕРДИКТА!', x, y, true);
+      if(!burnCrystal()) return;
+      setTimeout(renderCard, 700);
+    }
+  }
+
+  body.querySelector('#vNo').addEventListener('click', e=>decide(false, e.clientX, e.clientY));
+  body.querySelector('#vOk').addEventListener('click', e=>decide(true, e.clientX, e.clientY));
+  renderCard();
+};
+
+/* ===================== LVL 03 · НЕБОСКРЁБ — с защитой от двойного тапа ===================== */
+MG.crane = function(body, lvl){
+  const cfg = lvl.mini;
+  let floors = 0, raf = null, t = 0, blockW = 120;
+  body.innerHTML = `
+    <div class="mg-zone blue-zone" id="bz">
+      <svg class="crane-svg" viewBox="0 0 400 90" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+        <g stroke="#FCD34D" stroke-width="2.6" fill="none" stroke-linecap="round">
+          <path d="M18 8v78"/><path d="M18 10h364"/>
+          <path d="M356 10v26"/><rect x="348" y="34" width="16" height="12" rx="3" fill="#FCD34D" opacity=".9"/>
+        </g>
+      </svg>
+      <div class="target-line"></div>
+      <div class="floor-stack" id="fs"></div>
+      <div class="crane-block" id="cb"></div>
+    </div>
+    <button class="mg-bigbtn mg-in" id="placeBtn" type="button">Установить этаж</button>`;
+
+  const bz = body.querySelector('#bz'), cb = body.querySelector('#cb'), fs = body.querySelector('#fs');
+
+  function place(){
+    if(!mgGuard()) return;                 /* уровень уже закрыт */
+    if(floors >= cfg.floors) return;       /* не даём ставить 4-й этаж */
+
+    const zw = bz.clientWidth || 320;
+    blockW = Math.min(120, zw*0.7);
+    cb.style.width = blockW + 'px';
+    const bx = parseFloat(cb.dataset.x||0);
+    const delta = (bx + blockW/2) - zw/2;
+    const tol = blockW * 0.35;             /* допуск ~70% ширины блока */
+
+    if(Math.abs(delta) <= tol){
+      floors++;
+      const slab = document.createElement('div');
+      slab.className = 'bslab';
+      fs.appendChild(slab);
+      const r = bz.getBoundingClientRect();
+      burst(r.left + zw/2, r.bottom - 40 - floors*30, '#FCD34D', 18);
+      popBadge(['ЭТАЖ ЗАКРЕПЛЁН!','СВАРКА ГОТОВА!','Башня готова!'][floors-1], r.left + zw/2, r.bottom - 60 - floors*30);
+      mgProgress(floors/cfg.floors);
+      if(floors === cfg.floors) mgWin('Небоскрёб построен!');
+    }else{
+      burst(innerWidth/2, innerHeight/2, '#F87171', 14);
+      popBadge('МИМО!', innerWidth/2, innerHeight/2 - 60, true);
+      if(!burnCrystal()) return;
+      floors = 0; fs.innerHTML=''; mgProgress(0);
+    }
+  }
+
+  body.querySelector('#placeBtn').addEventListener('click', place);
+  bz.addEventListener('pointerdown', e=>{ if(e.target === bz || e.target.classList.contains('target-line')) place(); });
+
+  const loop = ()=>{
+    t += 0.014;
+    const zw = bz.clientWidth || 320;
+    blockW = Math.min(120, zw*0.7);
+    cb.style.width = blockW + 'px';
+    const amp = Math.max(1, zw - blockW);
+    const x = (Math.sin(t*0.9)+1)/2 * amp;
+    cb.dataset.x = x;
+    cb.style.transform = `translateX(${x.toFixed(1)}px)`;
+    raf = requestAnimationFrame(loop);
+  };
+  loop();
+  MG.active.stop = ()=>{ if(raf) cancelAnimationFrame(raf); };
+};
+
+/* ===================== LVL 04 · НЕЙРОСЕТЬ — плавная подсветка, 3 этапа ===================== */
+MG.sequence = function(body, lvl){
+  const cfg = lvl.mini;
+  const STAGES = (cfg.stages && cfg.stages.length) ? cfg.stages : [3,4,5];
+  const TOTAL  = STAGES.length;
+
+  /* --- тайминги: свечение → плавное затухание → пауза (узлы НЕ накладываются) --- */
+  const HOLD = 380, FADE = 260, GAP = 150;
+  const STEP = HOLD + FADE + GAP;          /* время на один узел */
+
+  let stageIdx = 0, seq = [], input = [];
+  let playing = false, started = false;
+  const timers = new Map();               /* i -> id таймера затухания */
+
+  /* --- CSS: всё плавно засвечивается и так же плавно гаснет --- */
+  if(!document.getElementById('lvl4-green-css')){
+    const st = document.createElement('style');
+    st.id = 'lvl4-green-css';
+    st.textContent = `
+      .node{transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s ease,border-color .3s ease,background .3s ease}
+      /* нажатый / подсвеченный узел — зелёный */
+      .node.lit-green{border-color:rgba(52,211,153,.95);
+        background:linear-gradient(140deg,rgba(52,211,153,.5),rgba(110,231,183,.16));
+        box-shadow:0 0 38px -6px rgba(52,211,153,.95),inset 0 1px 0 rgba(255,255,255,.4);
+        transform:translateY(-4px) scale(1.05)}
+      .node.lit-green:hover{transform:translateY(-4px) scale(1.05)}
+      /* ошибка — красная вспышка (объявлена ПОСЛЕ lit-green, чтобы перебить её) */
+      .node.err{border-color:#F87171;background:linear-gradient(140deg,rgba(248,113,113,.35),rgba(245,158,11,.1));
+        box-shadow:0 0 30px -6px rgba(248,113,113,.8)}
+      /* яркая зелёная линия передачи данных */
+      .node-links path{stroke:#6EE7B7;stroke-width:2.2;opacity:.98;filter:drop-shadow(0 0 7px rgba(52,211,153,.9))}
+      /* кнопка старта */
+      .mg-startbtn{width:100%;border-radius:18px;padding:15px 20px;font-weight:800;font-size:1rem;color:#fff;border:0;cursor:pointer;
+        background:linear-gradient(120deg,#34D399,#38BDF8);box-shadow:0 14px 32px -16px rgba(52,211,153,.7);
+        transition:transform .2s cubic-bezier(.2,.8,.2,1)}
+      .mg-startbtn:active{transform:scale(.97)}
+      /* статус-плашка вместо кнопки */
+      .mg-status{width:100%;border-radius:18px;padding:14px 20px;text-align:center;font-weight:800;font-size:.9rem;cursor:default;
+        border:1.4px dashed rgba(52,211,153,.6);background:rgba(52,211,153,.07);color:#A7F3D0}
+      .mg-status.go{border-style:solid;border-color:rgba(52,211,153,.9);background:rgba(52,211,153,.14);box-shadow:0 0 26px -8px rgba(52,211,153,.7)}
+    `;
+    document.head.appendChild(st);
+  }
+
+  body.innerHTML = `
+    <div class="mg-zone" style="padding:0">
+      <svg class="node-links" id="links" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+      <div class="chip-grid" id="cg"></div>
+    </div>
+    <div id="mgStartWrap"><button class="mg-startbtn mg-in" id="mgStart" type="button">НАЧАТЬ</button></div>`;
+
+  const cg        = body.querySelector('#cg');
+  const links     = body.querySelector('#links');
+  const startB    = body.querySelector('#mgStart');
+  const startWrap = body.querySelector('#mgStartWrap');
+
+  for(let i=0;i<9;i++){
+    const n = document.createElement('button');
+    n.className = 'node mg-in'; n.type='button'; n.dataset.i = i;
+    n.innerHTML = QUEST_CONFIG.icons.node;
+    cg.appendChild(n);
+  }
+
+  /* --- helpers --- */
+  function light(i,on){ const el = cg.querySelector(`[data-i="${i}"]`); if(el) el.classList.toggle('lit-green', on); }
+
+  function nodeXY(i){ const col=i%3, row=Math.floor(i/3); return [ (col*100/3 + 50/3), (row*100/3 + 50/3) ]; }
+
+  function drawLinks(list){
+    let d = '';
+    list.forEach((i,k)=>{ const p=nodeXY(i); d += (k===0 ? `M${p[0].toFixed(1)},${p[1].toFixed(1)}` : `L${p[0].toFixed(1)},${p[1].toFixed(1)}`); });
+    links.innerHTML = `<path d="${d}" fill="none"/>`;
+  }
+
+  function sparkNode(i,color){
+    const r = cg.getBoundingClientRect();
+    burst(r.left + (i%3)*r.width/3 + r.width/6, r.top + Math.floor(i/3)*r.height/3 + r.height/6, color, 8);
+  }
+
+  /* сброс всех узлов и таймеров */
+  function resetNodes(){
+    timers.forEach(id=>clearTimeout(id)); timers.clear();
+    cg.querySelectorAll('.node').forEach(el=>el.classList.remove('err','lit-green'));
+    links.innerHTML = ''; input = [];
+  }
+
+  function setStatus(text, go){
+    let el = body.querySelector('#mgStatus');
+    if(!el && startWrap){ startWrap.innerHTML = '<div class="mg-status" id="mgStatus"></div>'; el = body.querySelector('#mgStatus'); }
+    if(el){ el.textContent = text; el.classList.toggle('go', !!go); }
+  }
+
+  function buildSeq(len){ seq = []; for(let k=0;k<len;k++) seq.push(Math.floor(Math.random()*9)); }
+
+  /* --- демонстрация: узел загорается, держится, затем ТАК ЖЕ ПЛАВНО гаснет, и только потом следующий --- */
+  function playDemo(list){
+    playing = true; input = []; links.innerHTML = '';
+    setStatus('СЛЕДИ ЗА ЛИНИЯМИ…', false);
+
+    list.forEach((i,k)=>{
+      const t0 = k*STEP;
+      setTimeout(()=>{ light(i,true); drawLinks(list.slice(0,k+1)); sparkNode(i,'#6EE7B7'); }, t0);
+      setTimeout(()=>light(i,false), t0 + HOLD + FADE);   /* плавное затухание этого узла */
+    });
+
+    setTimeout(()=>{ links.innerHTML=''; playing=false; setStatus('ЭТАП ' + (stageIdx+1) + '/' + TOTAL + ' — ПОВТОРИ ЦЕПОЧКУ', true); }, list.length*STEP);
+  }
+
+  /* --- твой ход: нажал → плавно засветился → плавно погас --- */
+  function flash(i){
+    clearTimeout(timers.get(i));                 /* если узел ещё светится — сбрасываем */
+    light(i,true);
+    timers.set(i, setTimeout(()=>light(i,false), HOLD + FADE));
+  }
+
+  startB.addEventListener('click', ()=>{
+    if(!mgGuard()) return;
+    started = true; stageIdx = 0; mgProgress(0);
+    resetNodes(); buildSeq(STAGES[stageIdx]); playDemo(seq);
+  });
+
+  cg.addEventListener('click', e=>{
+    if(!mgGuard()) return;                 /* уровень уже закрыт */
+    if(!started || playing) return;       /* ждём «НАЧАТЬ» и конец показа */
+
+    const n = e.target.closest('.node'); if(!n) return;
+    const i = parseInt(n.dataset.i,10);
+    input.push(i); flash(i); burst(e.clientX, e.clientY, '#6EE7B7', 10);
+
+    if(input.length === seq.length){
+      if(input.every((v,k)=>v===seq[k])){
+        /* ===== ВЕРНО ===== */
+        popBadge(['ЭТАП ПРОЙДЕН!','В ТОЧКУ!','ИМПУЛЬС ПРИНЯТ!'][stageIdx], e.clientX, e.clientY);
+        stageIdx++; mgProgress(stageIdx/TOTAL);
+
+        if(stageIdx >= TOTAL){
+          resetNodes();
+          mgWin('Нейросеть синхронизирована! Все 3 этапа пройдены.');
+        }else{
+          setStatus('ЭТАП ' + (stageIdx+1) + '/' + TOTAL + ' — ГОТОВ?', false);
+          setTimeout(()=>{ resetNodes(); buildSeq(STAGES[stageIdx]); playDemo(seq); }, 900);
+        }
+      }else{
+        /* ===== ОШИБКА: красная вспышка, потом узел плавно гаснет ===== */
+        n.classList.add('err');
+        clearTimeout(timers.get(i));
+        popBadge('НЕВЕРНЫЙ ПОРЯДОК!', e.clientX, e.clientY, true);
+        if(!burnCrystal()) return;
+        setTimeout(()=>{
+          resetNodes(); buildSeq(STAGES[stageIdx]); playDemo(seq);   /* тот же этап — та же цепочка */
+        }, 800);
+      }
+    }
+  });
+
+  MG.active.stop = ()=>{ playing=false; timers.forEach(id=>clearTimeout(id)); timers.clear(); links.innerHTML=''; };
+};
+
+
+
+
+/* ===================== LVL 05 · ОХОТА НА БАГИ — исправлено ===================== */
+MG.bugs = function(body, lvl){
+  const cfg  = lvl.mini;
+  const NEED = Math.max(1, cfg.bugs || 4);      /* сколько багов нужно закрыть */
+
+  let bugsLeft = NEED;                          /* сколько осталось закрыть */
+  let raf = null, last = performance.now(), nextSpawn = 500;
+  const queue = [];                             /* заранее спланированный порядок капсул */
+
+  body.innerHTML = `<div class="mg-zone deploy-zone" id="dz"><div class="deploy-line"></div></div>`;
+  const dz = body.querySelector('#dz');
+
+  function stop(){ if(raf){ cancelAnimationFrame(raf); raf = null; } }
+
+  /* строим очередь: ровно NEED багов, между ними фичи */
+  for(let i=0;i<NEED;i++){ queue.push('bug'); if(i < NEED-1) queue.push('feat'); }
+  shuffle(queue);
+
+  function spawn(kind){
+    if(!MG.active || MG.active.won) return null;      /* уровень уже закрыт */
+    const zw = dz.clientWidth || 320, cw = 46;
+    const c = document.createElement('div');
+    c.className = 'cap mg-in ' + kind;
+    c.style.left = (10 + Math.random()*(zw - cw - 20)) + 'px';
+    c.innerHTML = QUEST_CONFIG.icons[kind==='bug'?'bug':'code'];
+    c.dataset.y = -56; c.dataset.kind = kind;
+    dz.appendChild(c);
+    return c;
+  }
+
+  function tap(e){
+    if(!MG.active || MG.active.won) return;           /* после победы — никаких действий */
+    const cap = e.target.closest('.cap'); if(!cap) return;
+    const kind = cap.dataset.kind;
+
+    if(kind === 'bug'){
+      cap.classList.add('pop');
+      burst(e.clientX, e.clientY, '#FCD34D', 18);
+      popBadge('FIXED!', e.clientX, e.clientY);
+      bugsLeft--; mgProgress((NEED-bugsLeft)/NEED);
+      setTimeout(()=>cap.remove(), 320);
+
+      if(bugsLeft === 0){                              /* ВСЕ БАГИ ЗАКРЫТЫ */
+        stop();
+        dz.querySelectorAll('.cap').forEach(c=>c.remove());   /* чистим оставшиеся капсулы */
+        mgWin('Все баги закрыты! Релиз готов.');
+      }
+    }else{
+      cap.classList.add('pop');                        /* нажал фичу — штраф */
+      burst(e.clientX, e.clientY, '#F87171', 12);
+      popBadge('ЭТО ФИЧА!', e.clientX, e.clientY, true);
+      if(!burnCrystal()) return;
+      setTimeout(()=>cap.remove(), 320);
+    }
+  }
+
+  dz.addEventListener('pointerdown', tap);
+
+  function loop(now){
+    /* страховка: если экран уже не тест — полностью останавливаемся */
+    if(screenId !== 'screen-test' || !MG.active || MG.active.won){ stop(); return; }
+
+    const dt = Math.min(48, now - last)/1000; last = now;
+    const zh = dz.clientHeight || 300;
+
+    /* выдаём капсулы по очереди */
+    if(queue.length && now > nextSpawn){ spawn(queue.shift()); nextSpawn = now + 1400; }
+
+    /* движение и проверка «упала вниз» */
+    Array.from(dz.querySelectorAll('.cap')).forEach(c=>{
+      c.dataset.y = (parseFloat(c.dataset.y)||-56) + 72*dt;
+      const y = parseFloat(c.dataset.y);
+      c.style.transform = `translateY(${y.toFixed(1)}px)`;
+
+      if(y > zh - 30 && !c.classList.contains('pop')){
+        c.remove();
+        if(c.dataset.kind === 'bug'){
+          /* пропущенный баг = кристалл, и баг возвращается ещё раз */
+          popBadge('БАГ ПРОШЁЛ!', innerWidth/2, innerHeight/2 - 80, true);
+          if(!burnCrystal()) return;
+          queue.unshift('bug');            /* тот же баг снова поплывёт */
+        }else{
+          /* фича улетела в продакшн — это нормально, без штрафа */
+        }
+      }
+    });
+
+    raf = requestAnimationFrame(loop);
+  }
+  raf = requestAnimationFrame(loop);
+  MG.active.stop = ()=>stop();
+};
+
+
+/* =====================================================================
+   СЕРТИФИКАТ + 3D-НАКЛОН + КОНФЕТТИ
+   ===================================================================== */
+function hashStr(str){
+  let h = 5381;
+  for(let i=0;i<str.length;i++) h = ((h*33) ^ str.charCodeAt(i)) >>> 0;
+  return h.toString(16).toUpperCase().padStart(8,'0');
+}
+
+function openCertificate(){
+  const name = state.name || 'Студент';
+  const group = state.group || '—';
+  $('#c-name').textContent = name;
+  $('#c-text').textContent = `Поздравляю! ${name}, группа ${group}, вы прошли все уровни и мини-игры!`;
+  $('#c-hash').textContent = 'HASH: Komlev-' + hashStr(name + '|' + group).slice(0,4) + '-' + hashStr(group + '|25.01').slice(0,4);
+  showScreen('screen-cert');
+  startConfetti();
+}
+
+let certTimer = null;
+function tickClock(){
+  clearInterval(certTimer);
+  const upd = ()=>{
+    if(screenId !== 'screen-cert') return;
+    const d = new Date();
+    $('#c-date').textContent = d.toLocaleDateString('ru-RU',{day:'2-digit',month:'long',year:'numeric'});
+    $('#c-time').textContent = d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  };
+  upd(); certTimer = setInterval(upd, 1000);
+}
+
+/* --- конфетти на canvas (только когда активен сертификат) --- */
+let confettiParts = [], confettiRAF = null;
+function startConfetti(){
+  const c = $('#fx'), ctx = c.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio||1, 2);
+  c.width = innerWidth*dpr; c.height = innerHeight*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+  confettiParts = [];
+  for(let i=0;i<90;i++){
+    confettiParts.push({x:Math.random()*innerWidth, y:-20-Math.random()*innerHeight*0.6,
+      w:5+Math.random()*7, h:8+Math.random()*10, r:Math.random()*360, vr:(Math.random()-.5)*9,
+      vy:2.4+Math.random()*3.4, vx:(Math.random()-.5)*1.6,
+      col:['#FCD34D','#38BDF8','#A78BFA','#34D399','#FFFFFF'][Math.floor(Math.random()*5)]});
+  }
+  cancelAnimationFrame(confettiRAF);
+  const loop = ()=>{
+    if(screenId !== 'screen-cert'){ confettiParts=[]; return; }
+    ctx.clearRect(0,0,innerWidth,innerHeight);
+    let alive=false;
+    for(const p of confettiParts){
+      p.x+=p.vx; p.y+=p.vy; p.r+=p.vr;
+      if(p.y < innerHeight+40) alive=true;
+      ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r*Math.PI/180);
+      ctx.fillStyle=p.col; ctx.globalAlpha=.9; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+    }
+    if(alive) confettiRAF = requestAnimationFrame(loop); else { ctx.clearRect(0,0,innerWidth,innerHeight); confettiRAF=null; }
+  };
+  confettiRAF = requestAnimationFrame(loop);
+}
+
+/* --- 3D-наклон сертификата (мышь + палец) --- */
+function initCertTilt(){
+  const stage = $('#certStage'), card = $('#certCard');
+  let raf = null;
+  const apply = (x,y)=>{
+    if(card._rafPending) return;
+    card._rafPending = true;
+    requestAnimationFrame(()=>{
+      const r = stage.getBoundingClientRect();
+      const px = Math.max(-1, Math.min(1, (x - (r.left + r.width/2)) / (r.width/2 || 1)));
+      const py = Math.max(-1, Math.min(1, (y - (r.top + r.height/2)) / (r.height/2 || 1)));
+      card.style.transform = `perspective(950px) rotateX(${(-py*7).toFixed(2)}deg) rotateY(${(px*8).toFixed(2)}deg) translateZ(6px)`;
+      card._rafPending = false;
+    });
+  };
+  const reset = ()=>{ card.style.transform = 'perspective(950px) rotateX(0deg) rotateY(0deg)'; };
+  stage.addEventListener('pointermove', e=>apply(e.clientX, e.clientY));
+  stage.addEventListener('pointerleave', reset);
+  stage.addEventListener('touchstart', e=>{ if(e.touches[0]) apply(e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
+  stage.addEventListener('touchmove', e=>{ if(e.touches[0]) apply(e.touches[0].clientX, e.touches[0].clientY); }, {passive:true});
+}
+
+/* =====================================================================
+   МАСКОТ — автономный companion
+   ===================================================================== */
+const M = {
+  bubbleOpen:false, openedAt:0, mode:'menu', idleTimer:null, lookTimer:null,
+  lastChat:-1, hintUsedFor:{}, minMs:10000, idleMs:16000, lastTouch:Date.now()
+};
+
+function mascotMood(mood, text){
+  const btn = $('#mascotBtn');
+  btn.classList.remove('is-happy','is-sad','is-idle');
+  if(mood === 'happy'){ btn.classList.add('is-happy'); setTimeout(()=>btn.classList.remove('is-happy'), 1200); }
+  else if(mood === 'sad'){ btn.classList.add('is-sad'); setTimeout(()=>btn.classList.remove('is-sad'), 1300); }
+  if(text) openBubble({mode:'text', text:text, autoClose:4500});
+}
+
+function clearIdle(){ clearTimeout(M.idleTimer); M.idleTimer = null; }
+
+function openBubble(cfg){
+  const b = $('#bubble'), body = $('#bubbleBody'), acts = $('#bubbleActions');
+  clearTimeout(M._autoT);
+  M.bubbleOpen = true; M.openedAt = Date.now(); M.mode = cfg.mode || 'text';
+  body.textContent = ''; acts.innerHTML = '';
+
+  if(cfg.text) body.textContent = cfg.text;
+
+  if(cfg.mode === 'menu'){
+    const b1 = document.createElement('button');
+    b1.className = 'mini-btn gold'; b1.textContent = '💡 Подсказать'.replace('💡 ','');
+    b1.addEventListener('click', e=>{ e.stopPropagation(); hintAction(); });
+    const b2 = document.createElement('button');
+    b2.className = 'mini-btn'; b2.textContent = 'Поболтать';
+    b2.addEventListener('click', e=>{ e.stopPropagation(); chatAction(); });
+    acts.appendChild(b1); acts.appendChild(b2);
+  }
+
+  if(cfg.autoClose){ M._autoT = setTimeout(()=>closeBubble(true), cfg.autoClose); }
+  else { M._autoT = setTimeout(()=>closeBubble(true), 14000); }
+
+  b.classList.add('show');
+}
+
+function closeBubble(force){
+  const b = $('#bubble');
+  if(!M.bubbleOpen) return;
+  clearTimeout(M._autoT);
+  b.classList.remove('show');
+  M.bubbleOpen = false;
+}
+
+
+/* --- подсказка (работает и в вопросах, и в мини-играх) --- */
+function hintAction(){
+  const lvl = QUEST_CONFIG.levels[idx()];
+
+  /* режим мини-игры */
+  if(screenId === 'screen-test' && currentLevelIdx >= 0 && lvl && MG.active){
+    if(state.hintsLeft <= 0){ openBubble({mode:'text', text:'Все три подсказки уже использованы. Полагайся на себя!', autoClose:6000}); return; }
+    state.hintsLeft -= 1; saveState(); renderMap();
+    const hb = $('#t-hint'); if(hb){ hb.textContent = '💡 ' + lvl.mini.hint; hb.classList.add('show'); }
+    openBubble({mode:'text', text:lvl.mini.hint, autoClose:8000});
+    return;
+  }
+
+  const inTest = screenId === 'screen-test' && currentLevelIdx >= 0 && lvl;
+  if(!inTest){
+    openBubble({mode:'text', text:`Сначала открой текущий уровень и вопрос — тогда подскажу именно по нему! (Осталось: ${state.hintsLeft} из 3)`, autoClose:6000});
+    return;
+  }
+
+  const ord = ensureOrder(currentLevelIdx);
+  const realQ = lvl.questions[ord.qOrder[currentQuestionIdx]];
+  const key = lvl.id + '-q' + currentQuestionIdx;
+
+  if(state.hinted[key]){ openBubble({mode:'text', text:realQ.hint, autoClose:8000}); return; }
+  if(state.hintsLeft <= 0){ openBubble({mode:'text', text:'Все три подсказки уже использованы. Осталось полагаться на себя!', autoClose:6000}); return; }
+
+  state.hinted[key] = true;
+  state.hintsLeft -= 1;
+  saveState();
+
+  const hb = $('#t-hint');
+  hb.textContent = '💡 ' + realQ.hint;
+  hb.classList.add('show');
+  renderMap();
+  openBubble({mode:'text', text:realQ.hint, autoClose:8000});
+}
+
+/* --- поболтать (без повторов подряд) --- */
+function chatAction(){
+  const arr = QUEST_CONFIG.chatLines;
+  let i = M.lastChat, guard = 0;
+  do{ i = Math.floor(Math.random()*arr.length); } while(i === M.lastChat && ++guard < 24);
+  M.lastChat = i;
+  openBubble({mode:'text', text:arr[i], autoClose:7000});
+}
+
+/* --- клик по маскоту --- */
+function initMascot(){
+  const btn = $('#mascotBtn'), bubble = $('#bubble');
+
+  /* все элементы внутри облачка не всплывают вверх */
+  bubble.addEventListener('click', e=>e.stopPropagation());
+  $('#bubbleClose').addEventListener('click', e=>{ e.stopPropagation(); closeBubble(false); });
+
+  btn.addEventListener('pointerdown', ()=>{ M.lastTouch = Date.now(); clearIdle(); });
+  btn.addEventListener('click', e=>{
+    e.stopPropagation();
+    M.lastTouch = Date.now();
+    clearIdle();
+    openBubble({mode:'menu'});
+  });
+
+  /* следование за курсором на ПК / оглядывание на телефоне */
+  const head = document.querySelector('.m-head');
+  const fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+  if(fine){
+    window.addEventListener('pointermove', e=>{
+      M.lastTouch = Date.now(); clearIdle();
+      const r = btn.getBoundingClientRect();
+      const cx = r.left + r.width/2, cy = r.top + r.height*0.45;
+      const dx = Math.max(-6, Math.min(6, (e.clientX - cx)/18));
+      const dy = Math.max(-5, Math.min(5, (e.clientY - cy)/22));
+      head.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+    }, {passive:true});
+  }else{
+    /* мобильный «осмотр» */
+    const look = ()=>{
+      if(document.hidden) return;
+      const dx = [-4,-2,0,3,5][Math.floor(Math.random()*5)];
+      const dy = [-3,-1,1,2][Math.floor(Math.random()*4)];
+      head.style.transform = `translate(${dx}px, ${dy}px)`;
+    };
+    look();
+    M.lookTimer = setInterval(look, 2600);
+  }
+
+  /* автономные реплики при простое */
+  const idleCheck = ()=>{
+    if(screenId === 'screen-intro') return;
+    if(M.bubbleOpen) return;
+    if(Date.now() - M.lastTouch < M.idleMs) return;
+    M.lastTouch = Date.now();
+
+    const line = QUEST_CONFIG.idleLines[Math.floor(Math.random()*QUEST_CONFIG.idleLines.length)];
+    btn.classList.add('is-idle');
+    setTimeout(()=>btn.classList.remove('is-idle'), 1500);
+    openBubble({mode:'text', text:line, autoClose:5000});
+
+    M.idleTimer = setTimeout(idleCheck, 32000);
+  };
+  M.idleTimer = setTimeout(idleCheck, M.idleMs);
+
+  /* глобальный сброс таймера простоя */
+  ['pointerdown','keydown','touchstart'].forEach(ev=>{
+    window.addEventListener(ev, ()=>{ M.lastTouch = Date.now(); clearIdle(); }, {passive:true});
+  });
+}
+
+/* =====================================================================
+   СНЕГОПАД (≤25 частиц)
+   ===================================================================== */
+function initSnow(){
+  const c = $('#snow'), ctx = c.getContext('2d');
+  let W=0,H=0,dpr=Math.min(window.devicePixelRatio||1,2);
+  function resize(){ W=innerWidth; H=innerHeight; c.width=W*dpr; c.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+  addEventListener('resize', ()=>{ resize(); }, {passive:true});
+  resize();
+
+  const N = Math.min(25, Math.max(10, Math.floor(W/64)));
+  const flakes = Array.from({length:N}, ()=>({
+    x:Math.random()*W, y:Math.random()*H, r:.7+Math.random()*2.1,
+    s:.35+Math.random()*.75, d:Math.random()*Math.PI*2, a:.22+Math.random()*.4
+  }));
+
+  let t=0;
+  function loop(){
+    if(document.hidden){ requestAnimationFrame(loop); return; }
+    t += .016; ctx.clearRect(0,0,W,H);
+    for(const f of flakes){
+      f.y += f.s; f.x += Math.sin(t + f.d)*.38;
+      if(f.y > H+8) f.y = -8;
+      if(f.x < -10) f.x = W+10; else if(f.x > W+10) f.x = -10;
+      ctx.globalAlpha = f.a; ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, Math.PI*2); ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+
+/* =====================================================================
+   СЛУЖЕБНЫЙ СБРОС (только для организатора)
+   ===================================================================== */
+function initService(){
+  const btn = $('#svcBtn'), panel = $('#svcPanel'), pin = $('#svcPin'), msg = $('#svcMsg');
+  let open = false;
+  btn.addEventListener('click', e=>{
+    e.stopPropagation();
+    open = !open;
+    panel.classList.toggle('show', open);
+    if(open){ pin.value=''; msg.textContent=''; setTimeout(()=>pin.focus(),120); }
+  });
+  const submit = ()=>{
+    if(pin.value.trim() === SERVICE_PIN){
+      try{ localStorage.removeItem(STORAGE_KEY); }catch(_){}
+      location.reload();
+    }else{
+      msg.textContent = 'неверный пин-код';
+      pin.classList.add('shake'); setTimeout(()=>pin.classList.remove('shake'),450);
+    }
+  };
+  pin.addEventListener('keydown', e=>{ if(e.key==='Enter') submit(); });
+  panel.addEventListener('click', e=>e.stopPropagation());
+}
+
+/* =====================================================================
+   СТАРТ
+   ===================================================================== */
+function boot(){
+  initSnow();
+  initSpark();
+  initMascot();
+  initService();
+  initCertTilt();
+
+  state = loadState() || defaultState('', '');
+
+    const rb = $('#btnRestart');
+  if(rb) rb.addEventListener('click', resetQuest);
+
+  if(state.name && state.group){
+    renderMap();
+    showScreen('screen-map');
+  }else{
+    showScreen('screen-intro');
+  }
+
+
+  /* --- intro: валидация и переход --- */
+  const fio = $('#fio'), grp = $('#grp');
+  const next = $('#btnNext');
+  const validate = ()=>{
+    let ok = true;
+    if(fio.value.trim().length < 5){ $('#e-fio').textContent = 'Минимум 5 символов'; ok = false; } else { $('#e-fio').textContent=''; }
+    if(grp.value.trim().length < 2){ $('#e-grp').textContent = 'Минимум 2 символа'; ok = false; } else { $('#e-grp').textContent=''; }
+    return ok;
+  };
+  next.addEventListener('click', ()=>{
+    if(!validate()){ toast('Заполни оба поля корректно'); return; }
+    state.name = fio.value.trim();
+    state.group = grp.value.trim();
+    saveState();
+    renderMap();
+    showScreen('screen-map');
+    mascotMood('happy', 'Добро пожаловать, ' + state.name.split(' ')[0] + '! Начни с LVL 01.');
+  });
+  [fio, grp].forEach(el=>el.addEventListener('input', validate));
+
+  /* таймер живых часов запускается при открытии сертификата */
+  const obs = new MutationObserver(()=>{ if(screenId==='screen-cert' && !certTimer) tickClock(); });
+  document.getElementById('screens').addEventListener('classchange', ()=>{}); // no-op guard
+  setInterval(()=>{ if(screenId==='screen-cert' && !certTimer) tickClock(); }, 1200);
+}
+
+document.addEventListener('DOMContentLoaded', boot);
+</script>
+</body>
+</html>
